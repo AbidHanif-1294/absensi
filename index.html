@@ -1,540 +1,1308 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1"/>
-<title>🌸 Sakura Absensi + E-Cafe</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg1:#fff5f7; --bg2:#ffe4ec; --bg3:#fde2e4;
-    --card:#ffffffd9; --line:#f8c8d8;
-    --txt:#4a3541; --muted:#a78a98;
-    --primary:#f48fb1; --primary-2:#ec7ca5;
-    --ok:#8fbc8f; --warn:#f0b775; --danger:#e57373;
-    --gold:#f4b860; --purple:#b39ddb;
-    --shadow:0 8px 30px -12px #f48fb166;
-    --radius:20px;
-    --font: 'M PLUS Rounded 1c','Zen Maru Gothic', system-ui, sans-serif;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;font-family:var(--font)}
-  html,body{height:100%}
-  body{
-    color:var(--txt);min-height:100vh;padding-bottom:90px;
-    background:
-      radial-gradient(circle at 10% 0%, #fff0f5 0%, transparent 50%),
-      radial-gradient(circle at 90% 100%, #ffe0eb 0%, transparent 55%),
-      linear-gradient(160deg,var(--bg1),var(--bg2) 60%,var(--bg3));
-    overflow-x:hidden;
-  }
-  /* ====== Sakura Petals ====== */
-  #sakura{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-  .petal{
-    position:absolute;top:-40px;width:14px;height:14px;
-    background:radial-gradient(circle at 30% 30%,#ffd1dc,#f48fb1);
-    border-radius:60% 40% 55% 45% / 55% 55% 45% 45%;
-    opacity:.8;filter:blur(.2px);
-    animation:fall linear infinite;
-    box-shadow:inset 0 0 6px #ffb7c9;
-  }
-  .petal::after{
-    content:'';position:absolute;inset:0;
-    background:linear-gradient(120deg,transparent 40%,#ffffff88 50%,transparent 60%);
-    border-radius:inherit;
-  }
-  @keyframes fall{
-    0%{transform:translateY(-20vh) translateX(0) rotate(0deg);}
-    50%{transform:translateY(45vh) translateX(40px) rotate(180deg);}
-    100%{transform:translateY(120vh) translateX(-30px) rotate(360deg);}
-  }
-  /* ====== Layout ====== */
-  header{
-    padding:18px 20px 14px;position:sticky;top:0;z-index:10;
-    background:linear-gradient(180deg,#fff5f7f2,#fff5f7cc);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--line);
-    display:flex;justify-content:space-between;align-items:center;gap:12px;
-  }
-  header h1{
-    font-family:'Zen Maru Gothic',sans-serif;
-    font-size:17px;font-weight:900;letter-spacing:.3px;
-    background:linear-gradient(90deg,#ec7ca5,#b39ddb);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    display:flex;align-items:center;gap:6px;
-  }
-  header .who{font-size:11px;color:var(--muted);text-align:right;line-height:1.4}
-  header .who b{color:var(--txt);font-size:12px;font-weight:700}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SIBHATIK V6 — Sakura Gacha + Koin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <style>
+        :root{
+          --primary:#00A86B;--primary-dark:#008f5a;--bg:#F0F4F8;--white:#ffffff;
+          --text:#1E293B;--gray:#64748B;--danger:#EF4444;
+          --shadow-sm:0 4px 6px -1px rgba(0,0,0,0.05);
+          --shadow-md:0 10px 25px -5px rgba(0,168,107,0.2);
+          --pink:#f48fb1;--pink-2:#ec7ca5;--gold:#f4b860;--purple:#b39ddb;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;-webkit-tap-highlight-color:transparent;}
+        body{background-color:var(--bg);color:var(--text);padding-bottom:90px;overflow-x:hidden;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+        .page{display:none;animation:fadeIn 0.3s ease-out forwards;}
+        .page.active{display:block;}
 
-  main{padding:18px 16px;max-width:660px;margin:auto;position:relative;z-index:1}
+        .toast{position:fixed;top:-100px;left:50%;transform:translateX(-50%);background:white;padding:12px 20px;border-radius:50px;box-shadow:0 10px 30px rgba(0,0,0,0.15);display:flex;align-items:center;gap:10px;z-index:9999;transition:all 0.5s cubic-bezier(0.68,-0.55,0.265,1.55);border-left:5px solid var(--primary);min-width:250px;max-width:90%;}
+        .toast.show{top:20px;}
+        .toast.error{border-left-color:var(--danger);}
+        .toast-icon{font-size:24px;color:var(--primary);}
+        .toast.error .toast-icon{color:var(--danger);}
+        .toast-text{font-size:14px;font-weight:600;color:var(--text);}
 
-  .card{
-    background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border:1px solid #ffd9e4;border-radius:var(--radius);
-    padding:18px;margin-bottom:14px;box-shadow:var(--shadow);
-    animation:fadeUp .4s ease both;
-  }
-  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .card h2{
-    font-size:13px;color:var(--primary-2);margin-bottom:12px;
-    display:flex;justify-content:space-between;align-items:center;
-    letter-spacing:.4px;text-transform:uppercase;font-weight:800;
-  }
-  .card h2::before{content:'❀ ';color:var(--primary);margin-right:2px}
+        .top-header{background:linear-gradient(135deg,var(--primary),#00C49A);padding:20px;display:flex;align-items:center;justify-content:space-between;color:white;border-bottom-left-radius:30px;border-bottom-right-radius:30px;box-shadow:var(--shadow-md);position:sticky;top:0;z-index:10;}
+        .header-title{display:flex;align-items:center;gap:15px;font-weight:800;font-size:18px;}
+        .btn-back{font-size:24px;cursor:pointer;display:none;}
+        .clock-box h3{font-size:18px;font-weight:700;}
+        .clock-box p{font-size:11px;opacity:0.8;text-align:right;}
 
-  .row{
-    display:flex;justify-content:space-between;align-items:center;
-    padding:10px 0;border-bottom:1px dashed #ffd9e4;font-size:13px;gap:8px;
-  }
-  .row:last-child{border-bottom:0}
+        .profile-section{display:flex;align-items:center;gap:15px;padding:25px 20px 15px;position:relative;}
+        .avatar{width:65px;height:65px;background:linear-gradient(135deg,#E2E8F0,#CBD5E1);border-radius:50%;display:flex;justify-content:center;align-items:center;color:var(--gray);font-size:30px;border:3px solid white;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;}
+        .avatar.equipped{border-color:var(--gold);box-shadow:0 0 0 3px #f4b86033, 0 4px 10px rgba(0,0,0,.1);}
+        .profile-text h4{font-size:13px;color:var(--gray);font-weight:500;}
+        .profile-text h2{font-size:19px;font-weight:800;margin:2px 0;}
+        .profile-text p{font-size:12px;font-weight:700;color:var(--primary);background:rgba(0,168,107,0.1);display:inline-block;padding:2px 10px;border-radius:10px;}
 
-  .badge{
-    font-size:11px;padding:3px 10px;border-radius:99px;font-weight:700;
-    letter-spacing:.3px;
-  }
-  .b-ok{background:#e3f4e6;color:#4f8a5b}
-  .b-warn{background:#fff0d9;color:#b97916}
-  .b-danger{background:#ffe0e0;color:#c65a5a}
-  .b-blue{background:#e3eef9;color:#4a7fb5}
-  .b-purple{background:#f0e8f9;color:#8b6fc9}
-  .b-gold{background:#fff3d9;color:#b8860b}
-  .b-pink{background:#ffe0eb;color:#d95b8c}
+        .equipped-badge-chip{margin-top:6px;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#fff0f5;color:#d95b8c;border:1px dashed #ffc9d9;}
+        .coin-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:#fff7e0;color:#b8860b;border:1px solid #f4d58d;margin-left:6px;}
 
-  .btn{
-    background:linear-gradient(135deg,var(--primary),var(--primary-2));
-    color:#fff;border:0;padding:12px 18px;border-radius:14px;
-    font-weight:800;cursor:pointer;font-size:13px;letter-spacing:.3px;
-    transition:.2s;box-shadow:0 6px 18px -8px var(--primary-2);
-    font-family:var(--font);
-  }
-  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px -8px var(--primary-2)}
-  .btn:active{transform:translateY(0)}
-  .btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
-  .btn-sm{padding:8px 12px;font-size:12px;border-radius:10px}
-  .btn-ghost{background:#fff;color:var(--primary-2);border:1.5px solid #ffd0e0;box-shadow:none}
-  .btn-ghost:hover{background:#fff0f5}
-  .btn-danger{background:linear-gradient(135deg,#ef9a9a,#e57373);color:#fff}
-  .btn-ok{background:linear-gradient(135deg,#a5d6a7,#8fbc8f);color:#fff}
-  .btn-soft{background:#fff0f5;color:var(--primary-2);box-shadow:none}
+        .menu-container{background:var(--white);margin:0 20px;padding:25px 15px;border-radius:28px;box-shadow:var(--shadow-sm);}
+        .grid-menu{display:grid;grid-template-columns:repeat(4,1fr);gap:25px 10px;}
+        .menu-item{display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:0.2s;position:relative;}
+        .menu-item:active{transform:scale(0.85);}
+        .icon-box{width:55px;height:55px;border-radius:16px;display:flex;justify-content:center;align-items:center;font-size:28px;margin-bottom:8px;position:relative;}
+        .ic-purple{background:#F3E8FF;color:#9333EA;}.ic-orange{background:#FFEDD5;color:#EA580C;}.ic-yellow{background:#FEF3C7;color:#D97706;}.ic-blue{background:#DBEAFE;color:#2563EB;}.ic-green{background:#D1FAE5;color:#059669;}.ic-pink{background:#FFE0EB;color:#D95B8C;}
+        .menu-item span{font-size:10px;font-weight:700;color:var(--text);text-align:center;line-height:1.3;}
+        .menu-badge{position:absolute;top:-4px;right:8px;background:var(--danger);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 2px 6px rgba(239,68,68,.4);animation:pulseBadge 1.6s infinite;}
+        @keyframes pulseBadge{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  select,input{
-    background:#fff;border:1.5px solid #ffd9e4;color:var(--txt);
-    padding:10px 12px;border-radius:12px;font-size:13px;width:100%;
-    font-family:var(--font);transition:.2s;
-  }
-  select:focus,input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px #ffe4ec}
+        .content-container{padding:20px;}
+        .btn-action{background:var(--primary);color:white;width:100%;padding:18px;border-radius:16px;font-weight:bold;font-size:16px;border:none;display:flex;justify-content:center;gap:10px;align-items:center;cursor:pointer;box-shadow:var(--shadow-md);margin-top:15px;transition:0.2s;}
+        .btn-action:active{transform:scale(0.96);}
+        .btn-action.pink{background:linear-gradient(135deg,var(--pink),var(--pink-2));}
+        .btn-action.gold{background:linear-gradient(135deg,#f4b860,#e6a23c);color:#4a2c00;box-shadow:0 10px 25px -5px rgba(244,184,96,.4);}
 
-  .muted{color:var(--muted);font-size:12px;line-height:1.5}
-  .flex{display:flex;gap:8px;align-items:center}
-  .wrap{flex-wrap:wrap}
+        .geofence-box{background:white;padding:20px;border-radius:20px;box-shadow:var(--shadow-sm);text-align:center;margin-bottom:20px;border:2px solid var(--primary);}
+        .loc-status{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:20px;font-weight:700;font-size:13px;margin-bottom:10px;background:#D1FAE5;color:#059669;}
+        .big-clock{font-size:36px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text);margin:10px 0;}
+        .btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+        .btn-masuk{background:var(--primary);color:white;padding:18px;border-radius:16px;font-weight:bold;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:0.2s;}
+        .btn-pulang{background:#F97316;color:white;padding:18px;border-radius:16px;font-weight:bold;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:0.2s;}
+        .btn-qr{background:#1E293B;color:white;width:100%;padding:18px;border-radius:16px;font-weight:bold;border:none;display:flex;justify-content:center;gap:10px;align-items:center;margin-top:15px;cursor:pointer;}
 
-  /* ====== Voucher Card ====== */
-  .voucher{
-    border-radius:16px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden;
-    background:
-      radial-gradient(circle at 100% 0%, #fff0f6 0%, transparent 40%),
-      linear-gradient(135deg,#ffffff,#fff5f8);
-    border:1.5px dashed #ffc9d9;
-    box-shadow:0 4px 14px -8px #f48fb166;
-  }
-  .voucher::before{
-    content:'✿';position:absolute;right:-8px;top:-12px;font-size:70px;
-    color:#ffe4ec;opacity:.6;transform:rotate(15deg);
-  }
-  .voucher.expired{opacity:.55;filter:grayscale(.5)}
-  .voucher .nominal{
-    font-family:'Zen Maru Gothic',sans-serif;
-    font-size:22px;font-weight:900;
-    background:linear-gradient(90deg,#f4b860,#ec7ca5);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  .voucher .kode{
-    font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);
-    letter-spacing:1px;margin-top:2px;
-  }
-  .voucher .meta{position:relative;z-index:1}
+        .qr-container{background:white;border-radius:24px;padding:30px;text-align:center;box-shadow:var(--shadow-sm);border:1px dashed var(--primary);margin-bottom:20px;}
+        .qr-wrapper{background:white;padding:15px;border-radius:16px;display:inline-block;box-shadow:0 4px 15px rgba(0,0,0,0.1);margin-bottom:20px;}
+        .qr-timer{font-size:24px;font-weight:800;color:var(--danger);margin-bottom:20px;font-variant-numeric:tabular-nums;}
 
-  /* ====== Gacha Box ====== */
-  .gacha-box{
-    text-align:center;padding:28px 20px;border-radius:22px;position:relative;overflow:hidden;
-    background:
-      radial-gradient(circle at 50% 20%,#fff 0%,#ffe4ec 45%,#ffd1dc 100%);
-    border:1.5px solid #ffc9d9;
-    box-shadow:inset 0 0 40px #ffd9e4, 0 10px 30px -12px #f48fb188;
-  }
-  .gacha-box::before{
-    content:'';position:absolute;inset:0;
-    background:radial-gradient(circle at 50% 120%,#ffffff88,transparent 60%);
-    pointer-events:none;
-  }
-  .gacha-box .box-icon{
-    font-size:72px;transition:transform .2s;filter:drop-shadow(0 6px 12px #f48fb188);
-    position:relative;z-index:1;
-  }
-  .gacha-box.spinning .box-icon{animation:shake .4s infinite;display:inline-block}
-  @keyframes shake{
-    0%,100%{transform:rotate(-10deg) scale(1)}
-    50%{transform:rotate(10deg) scale(1.12)}
-  }
-  .reward-reveal{animation:pop .55s cubic-bezier(.2,1.4,.4,1) both}
-  @keyframes pop{
-    0%{transform:scale(.2);opacity:0}
-    70%{transform:scale(1.12)}
-    100%{transform:scale(1);opacity:1}
-  }
-  .rarity-Common{color:#8894a6;font-weight:800}
-  .rarity-Uncommon{color:#4caf7d;font-weight:800}
-  .rarity-Rare{color:#4a7fb5;font-weight:800}
-  .rarity-Epic{color:#8b6fc9;font-weight:800;text-shadow:0 0 14px #b39ddb66}
-  .rarity-Legendary{
-    background:linear-gradient(90deg,#f4b860,#ec7ca5,#b39ddb);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    font-weight:900;
-  }
-  .rarity-Mythic{
-    background:linear-gradient(90deg,#ec7ca5,#b39ddb,#f4b860,#ec7ca5);
-    background-size:200% 100%;
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    font-weight:900;animation:shimmer 2s linear infinite;
-  }
-  @keyframes shimmer{0%{background-position:0 0}100%{background-position:200% 0}}
+        .event-card{background:white;border-radius:20px;padding:20px;margin-bottom:15px;box-shadow:var(--shadow-sm);border-left:5px solid var(--primary);}
+        .event-card h3{font-size:16px;margin-bottom:5px;}
+        .event-card p{font-size:12px;color:var(--gray);margin-bottom:15px;display:flex;align-items:center;gap:5px;}
+        .btn-small{background:rgba(0,168,107,0.1);color:var(--primary);padding:12px;border-radius:10px;font-weight:700;font-size:13px;border:none;cursor:pointer;width:100%;display:flex;justify-content:center;align-items:center;gap:8px;}
+        .btn-small:disabled{opacity:.4;cursor:not-allowed;}
 
-  .progress{height:8px;background:#ffe4ec;border-radius:99px;overflow:hidden;margin-top:8px}
-  .progress>div{
-    height:100%;border-radius:99px;
-    background:linear-gradient(90deg,#f48fb1,#b39ddb);
-    transition:width .5s;
-  }
+        .history-card{background:white;border-radius:16px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-sm);}
+        .status-badge{padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;}
+        .bg-green{background:#D1FAE5;color:#059669;}.bg-orange{background:#FFEDD5;color:#EA580C;}.bg-red{background:#FEE2E2;color:#DC2626;}
 
-  .tab{display:none}
-  .tab.active{display:block}
+        .form-group{margin-bottom:15px;}
+        .form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:var(--text);}
+        .form-control{width:100%;padding:15px;border-radius:12px;border:1px solid #E2E8F0;font-size:14px;font-family:inherit;background:white;}
+        textarea.form-control{resize:vertical;min-height:80px;}
 
-  .filter-steps{display:flex;gap:6px;margin-top:10px}
-  .fs{flex:1;height:7px;border-radius:99px;background:#ffe4ec;transition:.3s}
-  .fs.on{background:linear-gradient(90deg,#f48fb1,#b39ddb)}
+        .hidden-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;border:0!important;}
+        .upload-label{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed #CBD5E1;border-radius:16px;padding:30px 20px;text-align:center;background:#F8FAFC;cursor:pointer;transition:all 0.3s ease;}
+        .upload-label:hover{background:#F1F5F9;border-color:var(--primary);}
+        .upload-label i{font-size:36px;color:#94A3B8;margin-bottom:10px;}
+        .upload-label span{font-size:13px;font-weight:600;color:var(--text);}
+        .upload-label.success{border-color:var(--primary);background:#F0FDF4;}
+        .upload-label.success i{color:var(--primary);}
 
-  h3{font-size:12px;margin:14px 0 6px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;font-weight:700}
+        .galeri-tabs{display:flex;background:white;border-radius:12px;padding:5px;margin-bottom:20px;box-shadow:var(--shadow-sm);}
+        .g-tab{flex:1;text-align:center;padding:10px;font-weight:700;font-size:14px;color:var(--gray);border-radius:8px;cursor:pointer;}
+        .g-tab.active{background:var(--primary);color:white;}
+        .gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+        .gallery-card{background:white;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+        .gallery-img{height:120px;display:flex;justify-content:center;align-items:center;font-size:40px;position:relative;overflow:hidden;}
+        .gallery-info{padding:12px;flex:1;display:flex;flex-direction:column;justify-content:space-between;}
+        .gallery-info h4{font-size:13px;font-weight:700;margin-bottom:4px;line-height:1.3;}
+        .gallery-info p{font-size:11px;color:var(--gray);}
+        .medal{position:absolute;top:10px;right:10px;font-size:24px;z-index:2;}
 
-  /* ====== Bottom Nav ====== */
-  nav{
-    position:fixed;bottom:0;left:0;right:0;z-index:20;
-    background:#fffbfdf2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    border-top:1px solid var(--line);
-    display:flex;justify-content:space-around;padding:8px 6px 10px;
-    box-shadow:0 -6px 24px -12px #f48fb166;
-  }
-  nav button{
-    background:none;border:0;color:var(--muted);font-size:10px;
-    display:flex;flex-direction:column;align-items:center;gap:3px;
-    cursor:pointer;padding:6px 12px;border-radius:14px;font-family:var(--font);
-    font-weight:700;letter-spacing:.3px;transition:.2s;
-  }
-  nav button .ic{font-size:20px;transition:.2s}
-  nav button.active{color:var(--primary-2);background:#fff0f5}
-  nav button.active .ic{transform:scale(1.1)}
+        .profile-header-card{background:white;border-radius:24px;padding:30px 20px;text-align:center;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;margin-bottom:20px;}
+        .profile-header-card::before{content:'';position:absolute;top:0;left:0;right:0;height:80px;background:linear-gradient(135deg,var(--primary),#00C49A);z-index:0;}
+        .profile-avatar{width:100px;height:100px;background:#E2E8F0;border-radius:50%;margin:0 auto 15px;display:flex;justify-content:center;align-items:center;font-size:50px;color:#94A3B8;border:4px solid white;position:relative;z-index:1;box-shadow:0 4px 10px rgba(0,0,0,0.1);overflow:hidden;}
+        .profile-header-card h2{font-size:20px;margin-bottom:5px;position:relative;z-index:1;}
+        .badge-kelas{background:rgba(0,168,107,0.1);color:var(--primary);padding:5px 15px;border-radius:20px;font-size:13px;font-weight:700;display:inline-block;position:relative;z-index:1;}
 
-  /* ====== Toast ====== */
-  .toast{
-    position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(10px);
-    background:#fffbfd;border:1.5px solid #ffc9d9;color:var(--txt);
-    padding:12px 20px;border-radius:16px;font-size:13px;font-weight:700;
-    z-index:99;opacity:0;transition:.3s;pointer-events:none;max-width:90%;
-    box-shadow:0 12px 32px -10px #f48fb199;
-  }
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+        .profile-stats{display:flex;gap:10px;margin-bottom:20px;}
+        .stat-box{flex:1;background:white;padding:15px;border-radius:16px;text-align:center;box-shadow:var(--shadow-sm);}
+        .stat-box h3{font-size:18px;color:var(--primary);margin-bottom:3px;}
+        .stat-box p{font-size:11px;color:var(--gray);font-weight:600;}
 
-  /* Confetti sakura for reward */
-  .spark{
-    position:fixed;pointer-events:none;z-index:98;font-size:18px;
-    animation:sparkfly 1.2s ease-out forwards;
-  }
-  @keyframes sparkfly{
-    0%{transform:translate(0,0) scale(1);opacity:1}
-    100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}
-  }
+        .profile-details{background:white;border-radius:24px;padding:20px;box-shadow:var(--shadow-sm);margin-bottom:20px;}
+        .info-row{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px dashed #E2E8F0;font-size:13px;}
+        .info-row:last-child{border-bottom:none;}
+        .info-row span:first-child{color:var(--gray);font-weight:500;}
+        .info-row span:last-child{font-weight:700;color:var(--text);text-align:right;}
 
-  /* Hero banner */
-  .hero{
-    border-radius:var(--radius);padding:22px 20px;margin-bottom:14px;position:relative;overflow:hidden;
-    background:linear-gradient(135deg,#fff0f5,#ffe4ec);
-    border:1px solid #ffd9e4;
-  }
-  .hero::before{
-    content:'🌸';position:absolute;right:14px;top:10px;font-size:64px;opacity:.25;
-    animation:sway 4s ease-in-out infinite;
-  }
-  .hero::after{
-    content:'🌸';position:absolute;left:12px;bottom:8px;font-size:40px;opacity:.18;
-    animation:sway 5s ease-in-out infinite reverse;
-  }
-  @keyframes sway{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-4px)}}
-  .hero h3{font-family:'Zen Maru Gothic',sans-serif;font-size:16px;color:var(--txt);letter-spacing:.3px;text-transform:none;margin:0 0 4px}
-  .hero p{color:var(--muted);font-size:12px}
+        .btn-switch-role{background:#F8FAFC;color:var(--text);width:100%;padding:15px;border-radius:16px;font-weight:700;font-size:14px;border:1px dashed #CBD5E1;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:15px;}
+        .btn-logout{background:#FEE2E2;color:var(--danger);width:100%;padding:18px;border-radius:16px;font-weight:700;font-size:15px;border:1px solid #FCA5A5;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;}
 
-  .streak-big{
-    font-family:'Zen Maru Gothic',sans-serif;font-size:38px;font-weight:900;line-height:1;
-    background:linear-gradient(90deg,#ec7ca5,#b39ddb);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-</style>
+        .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);opacity:0;visibility:hidden;transition:0.3s;z-index:200;}
+        .modal-overlay.active{opacity:1;visibility:visible;}
+        .modal-content{position:fixed;bottom:-100%;left:0;right:0;background:white;border-radius:30px 30px 0 0;padding:25px;transition:0.3s;z-index:201;max-height:85vh;overflow-y:auto;}
+        .modal-content.active{bottom:0;}
+
+        .scanner-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:300;display:none;flex-direction:column;}
+        .scanner-header{padding:20px;display:flex;justify-content:space-between;align-items:center;color:white;}
+        .btn-close-scanner{background:rgba(255,255,255,0.2);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:24px;cursor:pointer;display:flex;justify-content:center;align-items:center;}
+        .scanner-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;}
+        #reader{width:100%;max-width:500px;border-radius:20px;overflow:hidden;}
+        .scanner-hint{color:white;text-align:center;margin-top:20px;font-size:14px;}
+
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;align-items:center;padding:15px 10px;box-shadow:0 -5px 20px rgba(0,0,0,0.05);border-top-left-radius:24px;border-top-right-radius:24px;z-index:100;}
+        .nav-item{display:flex;flex-direction:column;align-items:center;color:#94A3B8;font-size:11px;font-weight:600;cursor:pointer;gap:4px;}
+        .nav-item i{font-size:24px;}
+        .nav-item.active{color:var(--primary);}
+
+        /* ========= GACHA ========= */
+        .gacha-stage{position:relative;height:220px;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 20%,#fff,#ffe4ec 55%,#ffd1dc);border:1.5px solid #ffc9d9;box-shadow:inset 0 0 40px #ffd9e4, 0 10px 30px -12px #f48fb188;margin-bottom:14px;}
+        .gacha-stage::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff00 0 30px,#f48fb108 30px 31px);opacity:.35;pointer-events:none;}
+        .gacha-idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+        .gacha-idle .box{font-size:64px;filter:drop-shadow(0 6px 12px #f48fb188);animation:bob 2.2s ease-in-out infinite;}
+        @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+        .gacha-idle .lbl{font-family:'Zen Maru Gothic',sans-serif;font-weight:800;color:#d95b8c;letter-spacing:.4px;}
+        .gacha-reel{position:absolute;inset:0;display:none;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%);}
+        .gacha-reel.on{display:block;}
+        .gacha-track{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:60px 0;will-change:transform;}
+        .reel-item{font-family:'Zen Maru Gothic',sans-serif;font-size:14px;font-weight:800;padding:10px 18px;border-radius:16px;background:#ffffffcc;border:1px solid #ffc9d9;white-space:nowrap;box-shadow:0 4px 10px -4px #f48fb166;}
+        .gacha-reveal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;}
+        .gacha-reveal.on{display:flex;}
+        .reveal-card{background:#fff;border-radius:18px;padding:16px 20px;text-align:center;box-shadow:0 18px 40px -12px #f48fb1aa;border:1.5px solid #ffc9d9;max-width:92%;}
+        .reveal-card .prizename{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:16px;margin-bottom:4px;}
+        .reveal-card .prizeval{color:#d95b8c;font-weight:800;font-size:15px;}
+        .reveal-card .serial{font-family:ui-monospace,monospace;font-size:11px;color:var(--gray);margin-top:4px;letter-spacing:.5px;}
+
+        .r-Common{color:#8894a6;}
+        .r-Uncommon{color:#4caf7d;}
+        .r-Rare{color:#4a7fb5;}
+        .r-Epic{color:#8b6fc9;text-shadow:0 0 14px #b39ddb66;}
+        .r-Legendary{background:linear-gradient(90deg,#f4b860,#ec7ca5,#b39ddb);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;}
+        .r-Mythic{background:linear-gradient(90deg,#ec7ca5,#b39ddb,#f4b860,#ec7ca5);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;animation:shimmer 2s linear infinite;}
+        .r-Secret{background:linear-gradient(90deg,#000,#4a4a4a,#fff,#000);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;animation:shimmer 3s linear infinite;text-shadow:0 0 20px #00000088;}
+        @keyframes shimmer{0%{background-position:0 0}100%{background-position:200% 0}}
+
+        .badge-card{background:linear-gradient(135deg,#fff,#fff5f8);border:1.5px solid #ffd9e4;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;margin-bottom:10px;position:relative;overflow:hidden;box-shadow:0 6px 14px -10px #f48fb166;}
+        .badge-card .b-icon{font-size:36px;flex-shrink:0;}
+        .badge-card .b-info{flex:1;min-width:0;}
+        .badge-card .b-name{font-weight:800;font-size:13px;margin-bottom:2px;}
+        .badge-card .b-serial{font-family:ui-monospace,monospace;font-size:10px;color:var(--gray);letter-spacing:.5px;}
+        .badge-card .b-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+        .badge-card .b-equip{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff;border:none;padding:6px 10px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;}
+        .badge-card .b-equip.on{background:linear-gradient(135deg,#8fbc8f,#4caf7d);}
+        .badge-card .b-dup{background:linear-gradient(135deg,#f4b860,#e6a23c);color:#4a2c00;border:none;padding:6px 10px;border-radius:10px;font-weight:800;font-size:10px;cursor:pointer;white-space:nowrap;}
+        .badge-card .b-dup:disabled{opacity:.45;cursor:not-allowed;}
+        .badge-card.equipped{border-color:var(--gold);box-shadow:0 8px 18px -8px #f4b86088;}
+        .badge-card.duplicate{background:linear-gradient(135deg,#fffaf0,#fff3d9);border-color:#f4d58d;}
+
+        .pool-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #ffe4ec;font-size:12px;}
+        .pool-row:last-child{border-bottom:0;}
+
+        .voucher{border-radius:16px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0%,#fff0f6 0%,transparent 40%),linear-gradient(135deg,#ffffff,#fff5f8);border:1.5px dashed #ffc9d9;box-shadow:0 4px 14px -8px #f48fb166;}
+        .voucher::before{content:'✿';position:absolute;right:-8px;top:-12px;font-size:70px;color:#ffe4ec;opacity:.6;transform:rotate(15deg);}
+        .voucher.expired{opacity:.55;filter:grayscale(.5);}
+        .voucher .nominal{font-family:'Zen Maru Gothic',sans-serif;font-size:22px;font-weight:900;background:linear-gradient(90deg,#f4b860,#ec7ca5);-webkit-background-clip:text;background-clip:text;color:transparent;}
+        .voucher .kode{font-family:ui-monospace,monospace;font-size:11px;color:var(--gray);letter-spacing:1px;margin-top:2px;}
+
+        .streak-big{font-family:'Zen Maru Gothic',sans-serif;font-size:38px;font-weight:900;line-height:1;background:linear-gradient(90deg,#ec7ca5,#b39ddb);-webkit-background-clip:text;background-clip:text;color:transparent;}
+        .progress{height:8px;background:#ffe4ec;border-radius:99px;overflow:hidden;margin-top:6px;}
+        .progress>div{height:100%;border-radius:99px;background:linear-gradient(90deg,#f48fb1,#b39ddb);transition:width .5s;}
+
+        .daily-claim{background:linear-gradient(135deg,#fff0f5,#ffe4ec);border:1.5px solid #ffc9d9;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+        .daily-claim .d-icon{font-size:28px;}
+        .daily-claim .d-txt{flex:1;margin-left:10px;font-size:12px;}
+        .daily-claim .d-txt b{font-size:13px;}
+        .daily-claim button{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 4px 12px -6px #ec7ca5;}
+        .daily-claim button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;}
+        .daily-claim.done{opacity:.55;}
+
+        .spark{position:fixed;pointer-events:none;z-index:9998;font-size:18px;animation:sparkfly 1.2s ease-out forwards;}
+        @keyframes sparkfly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+
+        .badge-detail-box{text-align:center;padding:20px;}
+        .badge-detail-box .bdb-icon{font-size:80px;margin-bottom:10px;}
+        .badge-detail-box .bdb-name{font-family:'Zen Maru Gothic',sans-serif;font-size:18px;font-weight:900;}
+        .badge-detail-box .bdb-rarity{font-weight:800;margin:4px 0 10px;}
+        .badge-detail-box .bdb-serial{font-family:ui-monospace,monospace;font-size:12px;color:var(--gray);letter-spacing:.5px;padding:6px 12px;background:#fff5f8;border-radius:10px;display:inline-block;border:1px dashed #ffc9d9;}
+
+        /* ===== REDEEM RESPONSIF ===== */
+        .redeem-box{background:#fff;border-radius:20px;padding:16px;margin-top:16px;box-shadow:var(--shadow-sm);}
+        .redeem-title{font-size:12px;font-weight:800;color:var(--primary);letter-spacing:.4px;margin-bottom:10px;}
+        .redeem-form{display:flex;gap:8px;align-items:stretch;width:100%;}
+        .redeem-input{flex:1 1 auto;min-width:0;width:100%;padding:12px 14px;border-radius:12px;border:1px solid #e2e8f0;font-family:inherit;font-size:14px;background:#fff;color:var(--text);box-sizing:border-box;}
+        .redeem-input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,168,107,.12);}
+        .redeem-btn{flex:0 0 auto;white-space:nowrap;background:var(--primary);color:#fff;border:none;padding:0 18px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;transition:.2s;min-height:44px;}
+        .redeem-btn:active{transform:scale(.96);}
+        .redeem-log{margin-top:12px;}
+        @media (max-width:380px){
+          .redeem-form{flex-direction:column;}
+          .redeem-btn{width:100%;padding:14px 18px;}
+        }
+
+        /* ===== ACCOUNT SWITCHER ===== */
+        .account-switcher{background:#fff;border-radius:20px;padding:16px;margin-bottom:15px;box-shadow:var(--shadow-sm);}
+        .acc-title{font-size:12px;font-weight:800;color:var(--primary);letter-spacing:.4px;margin-bottom:10px;}
+        .acc-item{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:8px;cursor:pointer;transition:.15s;background:#fafbfc;}
+        .acc-item:active{transform:scale(.98);}
+        .acc-item.active{border-color:var(--primary);background:#f0fdf4;}
+        .acc-item .ai-name{font-weight:800;font-size:13px;margin-bottom:2px;}
+        .acc-item .ai-desc{font-size:11px;color:var(--gray);}
+        .acc-item .ai-role{font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;background:#f0fdf4;color:var(--primary);}
+        .acc-item.active .ai-role{background:var(--primary);color:#fff;}
+        .sample-tag{font-size:10px;background:#ede9fe;color:#7c3aed;padding:2px 6px;border-radius:6px;font-weight:800;margin-left:4px;}
+
+        /* ===== KOIN WALLET ===== */
+        .coin-wallet{background:linear-gradient(135deg,#fff7e0,#ffe9b8);border:1.5px solid #f4d58d;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 8px 20px -10px #f4b86088;}
+        .coin-wallet .cw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+        .coin-wallet .cw-amount{font-family:'Zen Maru Gothic',sans-serif;font-size:28px;font-weight:900;color:#b8860b;line-height:1;}
+        .coin-wallet .cw-label{font-size:11px;font-weight:700;color:#8a6d1a;letter-spacing:.4px;text-transform:uppercase;}
+        .coin-wallet .cw-btn{background:linear-gradient(135deg,#f4b860,#e6a23c);color:#4a2c00;border:none;padding:10px 14px;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 6px 14px -6px #e6a23c;white-space:nowrap;}
+        .coin-wallet .cw-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+        .coin-wallet .cw-hint{font-size:11px;color:#8a6d1a;margin-top:8px;}
+        .dup-summary{background:#fffaf0;border:1px dashed #f4d58d;border-radius:14px;padding:12px;font-size:12px;color:#8a6d1a;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+        .dup-summary b{color:#b8860b;font-size:14px;}
+    </style>
 </head>
 <body>
 
-<div id="sakura"></div>
-
-<header>
-  <h1>🌸 Sakura Absensi</h1>
-  <div class="who" id="whoami"></div>
-</header>
-
-<main>
-  <!-- DASHBOARD -->
-  <section id="tab-dashboard" class="tab active">
-    <div class="hero">
-      <h3 id="greet">Selamat datang 🌸</h3>
-      <p id="greetSub">Semoga harimu menyenangkan.</p>
+    <div id="customToast" class="toast">
+        <i class='bx bx-check-circle toast-icon' id="toastIcon"></i>
+        <span class="toast-text" id="toastMessage">Pesan</span>
     </div>
 
-    <div class="card">
-      <h2>Status Absensi Hari Ini</h2>
-      <div id="attStatus"></div>
-    </div>
-
-    <div class="card">
-      <h2>Streak Tepat Waktu</h2>
-      <div class="flex" style="justify-content:space-between;align-items:flex-end">
-        <div>
-          <div class="streak-big" id="streakNum">0</div>
-          <div class="muted">hari berturut-turut</div>
+    <div class="top-header">
+        <div class="header-title">
+            <i class='bx bx-chevron-left btn-back' id="btnBack" onclick="navigate('home')"></i>
+            <img src="android.png" alt="Logo Sekolah" style="width:35px;height:35px;border-radius:10px;background:white;padding:2px;object-fit:contain;">
+            <span id="pageTitle">SIBHATIK</span>
         </div>
-        <span class="badge b-pink" id="streakInfo">0/5</span>
-      </div>
-      <div class="progress"><div id="streakBar" style="width:0%"></div></div>
-      <div class="muted" style="margin-top:8px">1 tiket gacha tiap kelipatan 5 hari terverifikasi sah.</div>
+        <div class="clock-box">
+            <h3 id="jam">00:00</h3>
+            <p id="sapaan">Selamat Pagi</p>
+        </div>
     </div>
 
-    <div class="card">
-      <h2>Tiket Gacha <span class="badge b-gold" id="ticketCount">0</span></h2>
-      <button class="btn" id="btnOpenGacha" style="width:100%">🎁 Buka Tiket Gacha</button>
+    <!-- HOME -->
+    <div id="home" class="page active">
+        <div class="profile-section">
+            <div class="avatar" id="homeAvatar"><i class='bx bxs-user'></i></div>
+            <div class="profile-text">
+                <h4>Selamat Datang,</h4>
+                <h2 id="homeNama">ABID HANIF ABQARY</h2>
+                <p id="homeKelas">Kelas : X-B</p>
+                <div id="homeEquippedBadge" style="display:none;"></div>
+                <div style="margin-top:6px;">
+                    <span class="coin-chip" id="homeCoinChip">🪙 <span id="homeCoinVal">0</span></span>
+                </div>
+            </div>
+        </div>
+        <div class="menu-container">
+            <div class="grid-menu">
+                <div class="menu-item" onclick="navigate('presensi')"><div class="icon-box ic-purple"><i class='bx bxs-file-blank'></i></div><span>Presensi</span></div>
+                <div class="menu-item" onclick="navigate('laporan')"><div class="icon-box ic-orange"><i class='bx bxs-calendar-check'></i></div><span>Laporan<br>Presensi</span></div>
+                <div class="menu-item" onclick="navigate('ijin')"><div class="icon-box ic-yellow"><i class='bx bxs-info-circle'></i></div><span>Ijin</span></div>
+                <div class="menu-item" onclick="navigate('galeri')"><div class="icon-box ic-green"><i class='bx bxs-trophy'></i></div><span>Galeri</span></div>
+                <div class="menu-item" onclick="navigate('gacha')"><div class="icon-box ic-pink"><i class='bx bxs-gift'></i></div><span>Gacha<br>Sakura</span><div class="menu-badge" id="homeTicketBadge" style="display:none;">0</div></div>
+                <div class="menu-item" onclick="navigate('badges')"><div class="icon-box ic-purple"><i class='bx bxs-medal'></i></div><span>Koleksi<br>Badge</span></div>
+                <div class="menu-item" onclick="navigate('voucher')"><div class="icon-box ic-yellow"><i class='bx bxs-wallet'></i></div><span>Voucher<br>E-Cafe</span></div>
+                <div class="menu-item" onclick="window.open('https://sibhatik.sman3-malang.sch.id/', '_blank')"><div class="icon-box ic-blue"><i class='bx bx-line-chart'></i></div><span>Web Siswa</span></div>
+                <div class="menu-item" id="homeSampleBtn" style="display:none;" onclick="tambahTiketSample()">
+                    <div class="icon-box" style="background:#EDE9FE;color:#7C3AED;"><i class='bx bx-plus-circle'></i></div>
+                    <span>+ Tiket<br>Sample</span>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="card">
-      <h2>Ringkasan Voucher</h2>
-      <div class="row"><span>Reward / Gacha</span><b id="sumReward">Rp0</b></div>
-      <div class="row"><span>Top-up Reguler</span><b id="sumTopup">Rp0</b></div>
+    <!-- PRESENSI -->
+    <div id="presensi" class="page">
+        <div class="content-container">
+            <div id="uiSiswa">
+                <div class="geofence-box">
+                    <div class="loc-status"><i class='bx bx-current-location'></i> <span>Di Dalam Area Sekolah</span></div>
+                    <div class="big-clock" id="liveClock">00:00:00</div>
+                </div>
+                <div class="daily-claim" id="dailyClaimCard">
+                    <div class="d-icon">🌸</div>
+                    <div class="d-txt"><b>Daily Reward</b><br><span id="dailyClaimTxt">Absen tepat waktu → klaim hadiah</span></div>
+                    <button id="btnClaimDaily" onclick="claimDaily()">Klaim</button>
+                </div>
+                <div class="daily-claim" style="background:#fff;border-color:#e2e8f0;flex-direction:column;align-items:flex-start;display:block;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px;">
+                        <div>
+                            <div style="font-size:11px;color:var(--gray);font-weight:700;letter-spacing:.4px;">STREAK TEPAT WAKTU</div>
+                            <div class="streak-big" id="streakNum">0</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:12px;font-weight:800;color:var(--primary);" id="streakTiket">0 tiket</div>
+                            <div style="font-size:11px;color:var(--gray);" id="streakNext">Next: 0/5</div>
+                        </div>
+                    </div>
+                    <div class="progress"><div id="streakBar" style="width:0%"></div></div>
+                </div>
+                <div class="btn-grid" style="margin-top:14px;">
+                    <button class="btn-masuk" onclick="absen('Masuk')"><i class='bx bx-log-in-circle' style="font-size:24px;"></i> <span>Masuk</span></button>
+                    <button class="btn-pulang" onclick="absen('Pulang')"><i class='bx bx-log-out-circle' style="font-size:24px;"></i> <span>Pulang</span></button>
+                </div>
+                <button class="btn-qr" onclick="bukaScanner()"><i class='bx bx-qr-scan' style="font-size:20px;"></i> Scan QR Presensi</button>
+            </div>
+            <div id="uiGuru" style="display:none;">
+                <div class="qr-container">
+                    <h3>QR Presensi Kelas</h3>
+                    <div class="qr-wrapper"><div id="qrcode"></div></div>
+                    <div class="qr-timer" id="qrTimer">05:00</div>
+                    <button class="btn-action" onclick="generateQR()"><i class='bx bx-refresh'></i> Generate Ulang</button>
+                </div>
+            </div>
+        </div>
     </div>
-  </section>
 
-  <!-- ABSENSI -->
-  <section id="tab-absensi" class="tab">
-    <div class="card">
-      <h2>Absen Mandiri (Filter 1)</h2>
-      <p class="muted" style="margin-bottom:10px">Tekan tombol saat tiba di sekolah.</p>
-      <button class="btn" id="btnAbsenMandiri" style="width:100%">✅ Absen Sekarang</button>
+    <!-- LAPORAN -->
+    <div id="laporan" class="page">
+        <div class="content-container">
+            <div id="loadingLaporan" style="display:none;text-align:center;padding:20px;color:var(--gray);"><i class='bx bx-loader-alt bx-spin' style="font-size:24px;"></i><br>Memuat data...</div>
+            <div id="listLaporan"></div>
+        </div>
     </div>
-    <div class="card">
-      <h2>Anjungan RFID (Filter 2)</h2>
-      <div class="flex">
-        <input id="rfidInput" placeholder="Scan / ketik ID kartu siswa"/>
-        <button class="btn btn-sm" id="btnRfid">Tap</button>
-      </div>
-      <p class="muted" style="margin-top:8px">Simulasi: ketik ID siswa (mis. S01), lalu Tap.</p>
-    </div>
-    <div class="card">
-      <h2>Verifikasi Berjenjang</h2>
-      <div id="verifyList"></div>
-    </div>
-    <div class="card">
-      <h2>Riwayat Absensi Saya</h2>
-      <div id="histAbsensi"></div>
-    </div>
-  </section>
 
-  <!-- GACHA -->
-  <section id="tab-gacha" class="tab">
-    <div class="card gacha-box" id="gachaBox">
-      <div class="box-icon" id="gachaIcon">🎁</div>
-      <p style="margin:14px 0 6px;font-weight:800;font-size:15px" id="gachaLabel">Kotak Gacha Sakura</p>
-      <p class="muted" id="gachaSub">Buka tiket untuk mendapatkan hadiah 🌸</p>
-      <div id="gachaResult" style="margin-top:14px"></div>
-      <button class="btn" id="btnSpin" style="margin-top:16px;width:100%">✨ Putar Sekarang</button>
+    <!-- PRESENSI KEGIATAN -->
+    <div id="presensi-kegiatan" class="page">
+        <div class="content-container">
+            <h3 style="margin-bottom:15px;font-size:16px;">Event & Kegiatan</h3>
+            <div class="event-card">
+                <h3>Bedhol BWKS</h3>
+                <p><i class='bx bx-map'></i> Lapangan Utama</p>
+                <button class="btn-small" onclick="bukaScanner()"><i class='bx bx-qr-scan'></i> Scan Kehadiran</button>
+            </div>
+        </div>
     </div>
-    <div class="card">
-      <h2>Pool Hadiah & Stok</h2>
-      <p class="muted" style="margin-bottom:10px">💡 Uang hanya dari <b>Epic ke atas</b>. Rare = kesempatan.</p>
-      <div id="poolList"></div>
-    </div>
-    <div class="card">
-      <h2>Riwayat Gacha</h2>
-      <div id="histGacha"></div>
-    </div>
-  </section>
 
-  <!-- VOUCHER -->
-  <section id="tab-voucher" class="tab">
-    <div class="card">
-      <h2>Voucher Saya</h2>
-      <div id="myVouchers"></div>
+    <!-- LAPORAN KEGIATAN -->
+    <div id="laporan-kegiatan" class="page">
+        <div class="content-container">
+            <div style="background:linear-gradient(135deg,#3B82F6,#8B5CF6);border-radius:16px;padding:20px;color:white;margin-bottom:20px;">
+                <h2 style="font-size:18px;margin-bottom:5px;">Laporan G7KAIH</h2>
+            </div>
+            <div class="history-card" style="border-left:4px solid #3B82F6;">
+                <div><div style="font-size:14px;font-weight:700;">Bedhol BWKS</div></div>
+                <div class="status-badge bg-green">Hadir</div>
+            </div>
+        </div>
     </div>
-    <div class="card">
-      <h2>Log Transfer</h2>
-      <div id="logTransfer"></div>
-    </div>
-    <div class="card">
-      <h2>Simulasi Kasir E-Cafe</h2>
-      <div class="flex">
-        <input id="redeemCode" placeholder="Kode voucher"/>
-        <button class="btn btn-sm btn-ok" id="btnRedeem">Tukar</button>
-      </div>
-      <div id="logUsage" style="margin-top:10px"></div>
-    </div>
-  </section>
 
-  <!-- LOG -->
-  <section id="tab-log" class="tab">
-    <div class="card">
-      <h2>Ganti Pengguna (Demo)</h2>
-      <select id="userSwitch"></select>
-      <p class="muted" style="margin-top:6px">Beralih peran untuk menguji alur.</p>
+    <!-- IJIN -->
+    <div id="ijin" class="page">
+        <div class="content-container">
+            <form onsubmit="kirimIzin(event)">
+                <div class="form-group">
+                    <label>Izin</label>
+                    <select class="form-control" id="ijinJenis">
+                        <option>Izin (Ada keperluan)</option>
+                        <option>Sakit (Wajib Upload Surat)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Tanggal</label><input type="date" class="form-control" id="ijinTanggal" required></div>
+                <div class="form-group"><label>Keterangan</label><textarea class="form-control" id="ijinAlasan" required></textarea></div>
+                <div class="form-group">
+                    <label>Gambar Terlampir</label>
+                    <input type="file" id="fileUploadIzin" class="hidden-input" accept="image/*, .pdf" onchange="handleFileUpload(this, 'uploadBoxIzin', 'uploadTextIzin', 'uploadIconIzin')">
+                    <label for="fileUploadIzin" class="upload-label" id="uploadBoxIzin">
+                        <i class='bx bx-cloud-upload' id="uploadIconIzin"></i>
+                        <span id="uploadTextIzin">Pilih file surat</span>
+                    </label>
+                </div>
+                <button type="submit" class="btn-action">Kirim Pengajuan</button>
+            </form>
+        </div>
     </div>
-    <div class="card">
-      <h2>Log Sistem</h2>
-      <div id="sysLog"></div>
-    </div>
-    <div class="card">
-      <h2>Reset Data Demo</h2>
-      <button class="btn btn-danger" id="btnReset" style="width:100%">Reset Semua Data</button>
-    </div>
-  </section>
-</main>
 
-<nav>
-  <button data-tab="dashboard" class="active"><span class="ic">🏠</span>Beranda</button>
-  <button data-tab="absensi"><span class="ic">📋</span>Absensi</button>
-  <button data-tab="gacha"><span class="ic">🎁</span>Gacha</button>
-  <button data-tab="voucher"><span class="ic">🎫</span>Voucher</button>
-  <button data-tab="log"><span class="ic">⚙️</span>Log</button>
-</nav>
+    <!-- GALERI -->
+    <div id="galeri" class="page">
+        <div class="content-container">
+            <div class="galeri-tabs">
+                <div class="g-tab active" onclick="switchTab('prestasi')" id="tab-prestasi">Prestasi</div>
+                <div class="g-tab" onclick="switchTab('karya')" id="tab-karya">Karya</div>
+            </div>
+            <div id="content-prestasi">
+                <div id="loadingPrestasi" style="display:none;text-align:center;padding:10px;color:var(--gray);">Memuat...</div>
+                <div class="gallery-grid" id="gridPrestasi"></div>
+                <button class="btn-action" onclick="openModal('prestasi')" style="margin-top:20px;"><i class='bx bx-plus'></i> Tambah Prestasi</button>
+            </div>
+            <div id="content-karya" style="display:none;">
+                <div id="loadingKarya" style="display:none;text-align:center;padding:10px;color:var(--gray);">Memuat...</div>
+                <div class="gallery-grid" id="gridKarya"></div>
+                <button class="btn-action" onclick="openModal('karya')" style="margin-top:20px;"><i class='bx bx-plus'></i> Tambah Karya</button>
+            </div>
+        </div>
+    </div>
 
-<div class="toast" id="toast"></div>
+    <!-- GACHA -->
+    <div id="gacha" class="page">
+        <div class="content-container">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <div>
+                    <div style="font-family:'Zen Maru Gothic',sans-serif;font-size:18px;font-weight:900;">Kotak Gacha Sakura</div>
+                    <div style="font-size:12px;color:var(--gray);">Setiap 5 hari tepat waktu = 1 tiket 🌸</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                    <div style="background:#fff0f5;color:#d95b8c;font-weight:800;padding:8px 14px;border-radius:99px;font-size:13px;">🎫 <span id="gachaTicketCount">0</span></div>
+                    <div style="background:#fff7e0;color:#b8860b;font-weight:800;padding:4px 10px;border-radius:99px;font-size:12px;border:1px solid #f4d58d;">🪙 <span id="gachaCoinCount">0</span></div>
+                </div>
+            </div>
+            <div class="gacha-stage" id="gachaStage">
+                <div class="gacha-idle" id="gachaIdle">
+                    <div class="box">🎁</div>
+                    <div class="lbl">Kotak Gacha</div>
+                </div>
+                <div class="gacha-reel" id="gachaReel">
+                    <div class="gacha-track" id="gachaTrack"></div>
+                </div>
+                <div class="gacha-reveal" id="gachaReveal">
+                    <div class="reveal-card" id="revealCard"></div>
+                </div>
+            </div>
+            <button class="btn-action pink" id="btnSpin" onclick="spinGacha()" style="margin-top:0;">✨ Putar Gacha</button>
+
+            <!-- Tombol sample khusus ABID_HANIF -->
+            <div id="sampleToolbar" style="display:none;margin-top:10px;">
+                <button class="btn-action" onclick="tambahTiketSample()"
+                        style="background:linear-gradient(135deg,#8b6fc9,#b39ddb);box-shadow:0 10px 25px -5px rgba(139,111,201,.35);">
+                    🧪 <span>Tambah 1 Tiket (Sample)</span>
+                </button>
+                <div style="font-size:11px;color:var(--gray);text-align:center;margin-top:6px;">
+                    Tombol ini hanya muncul untuk akun sampel ABID_HANIF
+                </div>
+            </div>
+
+            <div style="background:white;border-radius:20px;padding:16px;margin-top:16px;box-shadow:var(--shadow-sm);">
+                <div style="font-size:12px;font-weight:800;color:var(--primary);letter-spacing:.4px;margin-bottom:10px;">🎲 POOL HADIAH & STOK</div>
+                <div id="poolList"></div>
+            </div>
+            <div style="background:white;border-radius:20px;padding:16px;margin-top:16px;box-shadow:var(--shadow-sm);">
+                <div style="font-size:12px;font-weight:800;color:var(--primary);letter-spacing:.4px;margin-bottom:10px;">📜 RIWAYAT GACHA</div>
+                <div id="histGacha"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BADGES + KOIN -->
+    <div id="badges" class="page">
+        <div class="content-container">
+            <div style="font-family:'Zen Maru Gothic',sans-serif;font-size:18px;font-weight:900;margin-bottom:6px;">Koleksi Badge</div>
+            <div style="font-size:12px;color:var(--gray);margin-bottom:16px;">Badge duplikat bisa ditukar menjadi koin 🪙. Kumpulkan 1.000 koin untuk voucher Rp1.000!</div>
+
+            <!-- Dompet Koin -->
+            <div class="coin-wallet">
+                <div class="cw-row">
+                    <div>
+                        <div class="cw-label">Dompet Koin</div>
+                        <div class="cw-amount">🪙 <span id="badgeCoinVal">0</span></div>
+                    </div>
+                    <button class="cw-btn" id="btnRedeemCoin" onclick="tukarKoinKeVoucher()">Tukar 1.000 → Voucher Rp1.000</button>
+                </div>
+                <div class="cw-hint" id="coinHint">Koin dari duplikat badge. Minimal 1.000 koin untuk ditukar voucher.</div>
+            </div>
+
+            <!-- Ringkasan duplikat -->
+            <div class="dup-summary" id="dupSummary" style="display:none;">
+                <div>Duplikat terdeteksi: <b id="dupCount">0</b> badge</div>
+                <div>Potensi koin: <b id="dupCoinPotential">0</b> 🪙</div>
+            </div>
+
+            <div id="badgeCollection"></div>
+        </div>
+    </div>
+
+    <!-- VOUCHER -->
+    <div id="voucher" class="page">
+        <div class="content-container">
+            <div style="font-family:'Zen Maru Gothic',sans-serif;font-size:18px;font-weight:900;margin-bottom:6px;">Voucher E-Cafe</div>
+            <div style="font-size:12px;color:var(--gray);margin-bottom:16px;">Reward dari gacha Epic ke atas. Decay 30% saat dikirim ke teman.</div>
+            <div style="background:white;border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:var(--shadow-sm);">
+                <div class="info-row" style="padding:8px 0;"><span>Reward / Gacha</span><span id="sumReward">Rp0</span></div>
+                <div class="info-row" style="padding:8px 0;border-bottom:0;"><span>Top-up Reguler</span><span id="sumTopup">Rp0</span></div>
+            </div>
+            <div id="myVouchers"></div>
+
+            <div class="redeem-box">
+                <div class="redeem-title">🏪 SIMULASI KASIR E-CAFE</div>
+                <div class="redeem-form">
+                    <input id="redeemCode" class="redeem-input" placeholder="Kode voucher" autocomplete="off">
+                    <button class="redeem-btn" onclick="redeemVoucher(document.getElementById('redeemCode').value)">Tukar</button>
+                </div>
+                <div id="logUsage" class="redeem-log"></div>
+            </div>
+
+            <div style="background:white;border-radius:20px;padding:16px;margin-top:16px;box-shadow:var(--shadow-sm);">
+                <div style="font-size:12px;font-weight:800;color:var(--primary);letter-spacing:.4px;margin-bottom:10px;">📜 LOG TRANSFER</div>
+                <div id="logTransfer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFIL -->
+    <div id="profil" class="page">
+        <div class="content-container">
+            <div class="profile-header-card">
+                <div class="profile-avatar" id="profileAvatar"><i class='bx bxs-user'></i></div>
+                <h2 id="profileNama">ABID HANIF ABQARY</h2>
+                <div class="badge-kelas" id="profileKelas">Kelas X-B</div>
+                <div id="profileEquippedBadge" style="margin-top:10px;"></div>
+                <div style="margin-top:8px;">
+                    <span class="coin-chip" id="profileCoinChip">🪙 <span id="profileCoinVal">0</span></span>
+                </div>
+            </div>
+            <div class="profile-stats" id="profileStats">
+                <div class="stat-box"><h3 id="statKehadiran">98%</h3><p>Kehadiran</p></div>
+                <div class="stat-box"><h3 id="statBadge">0</h3><p>Badge</p></div>
+                <div class="stat-box"><h3 id="statTicket">0</h3><p>Tiket</p></div>
+                <div class="stat-box"><h3 id="statCoin">0</h3><p>Koin 🪙</p></div>
+            </div>
+            <div class="account-switcher">
+                <div class="acc-title">👥 GANTI AKUN DEMO</div>
+                <div id="accList"></div>
+            </div>
+            <div class="profile-details" id="profileDetails">
+                <div class="info-row"><span>Tempat, Tanggal Lahir</span><span>Malang, 17 Agustus 2008</span></div>
+                <div class="info-row"><span>Jenis Kelamin</span><span>Laki-laki</span></div>
+                <div class="info-row"><span>Alamat</span><span>Jl. Merdeka No. 123, Malang</span></div>
+                <div class="info-row"><span>No. HP / WA</span><span>0812-3456-7890</span></div>
+                <div class="info-row"><span>Wali Kelas</span><span>Bpk. Budi Santoso, S.Pd</span></div>
+            </div>
+            <button class="btn-switch-role" onclick="toggleRole()"><i class='bx bx-sync'></i> <span id="roleSwitchText">Simulasi: Ganti ke Akun Guru</span></button>
+            <button class="btn-logout" onclick="showToast('Logout!', 'error')"><i class='bx bx-log-out'></i> Keluar</button>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+    <div class="modal-content" id="modalPrestasi">
+        <h3 style="margin-bottom:15px;">Tambah Prestasi</h3>
+        <form onsubmit="kirimPrestasi(event)">
+            <div class="form-group"><label>Nama Lomba</label><input type="text" id="prestasiNama" class="form-control" required></div>
+            <div class="form-group"><label>Jenis Lomba</label><select class="form-control" id="prestasiJenis"><option>Sains</option><option>Olahraga</option><option>Seni</option><option>Teknologi</option></select></div>
+            <div class="form-group"><label>Tingkat</label><select class="form-control" id="prestasiTingkat"><option>Sekolah</option><option>Kota</option><option>Provinsi</option><option>Nasional</option></select></div>
+            <div class="form-group"><label>Juara</label><select class="form-control" id="prestasiJuara"><option>Juara 1 (Emas)</option><option>Juara 2 (Perak)</option><option>Juara 3 (Perunggu)</option></select></div>
+            <div class="form-group">
+                <label>Upload Sertifikat</label>
+                <input type="file" id="fileUploadSertifikat" class="hidden-input" accept="image/*" onchange="handleFileUpload(this, 'uploadBoxSertifikat', 'uploadTextSertifikat', 'uploadIconSertifikat')">
+                <label for="fileUploadSertifikat" class="upload-label" id="uploadBoxSertifikat">
+                    <i class='bx bx-cloud-upload' id="uploadIconSertifikat"></i>
+                    <span id="uploadTextSertifikat">Pilih gambar sertifikat</span>
+                </label>
+            </div>
+            <button type="submit" class="btn-action">Simpan Prestasi</button>
+        </form>
+    </div>
+    <div class="modal-content" id="modalKarya">
+        <h3 style="margin-bottom:15px;">Tambah Karya</h3>
+        <form onsubmit="kirimKarya(event)">
+            <div class="form-group"><label>Judul Karya</label><input type="text" id="karyaJudul" class="form-control" required></div>
+            <div class="form-group"><label>Tipe Karya</label><select class="form-control" id="tipeKarya" onchange="ubahFormKarya()"><option value="foto">Foto / Gambar</option><option value="teks">Teks / Puisi</option><option value="kode">Kode Program</option></select></div>
+            <div class="form-group" id="formFotoKarya">
+                <label>Upload Foto Karya</label>
+                <input type="file" id="fileUploadKarya" class="hidden-input" accept="image/*" onchange="handleFileUpload(this, 'uploadBoxKarya', 'uploadTextKarya', 'uploadIconKarya')">
+                <label for="fileUploadKarya" class="upload-label" id="uploadBoxKarya">
+                    <i class='bx bx-image-add' id="uploadIconKarya"></i>
+                    <span id="uploadTextKarya">Pilih gambar karya</span>
+                </label>
+            </div>
+            <div class="form-group" id="formTeksKarya" style="display:none;"><label>Isi Teks</label><textarea id="karyaTeks" class="form-control"></textarea></div>
+            <div class="form-group" id="formKodeKarya" style="display:none;"><label>Kode Program</label><textarea id="karyaKode" class="form-control" style="font-family:monospace;"></textarea></div>
+            <button type="submit" class="btn-action">Simpan Karya</button>
+        </form>
+    </div>
+    <div class="modal-content" id="modalBadgeDetail">
+        <div class="badge-detail-box" id="badgeDetailBox"></div>
+        <button class="btn-action" onclick="closeModal()" style="margin-top:8px;">Tutup</button>
+    </div>
+
+    <div class="scanner-modal" id="scannerModal">
+        <div class="scanner-header"><h3>Scan QR</h3><button class="btn-close-scanner" onclick="tutupScanner()"><i class='bx bx-x'></i></button></div>
+        <div class="scanner-body"><div id="reader"></div><p class="scanner-hint">Arahkan ke QR Code.</p></div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="navigate('home')" id="nav-home"><i class='bx bxs-home'></i> Home</div>
+        <div class="nav-item" onclick="navigate('laporan')" id="nav-laporan"><i class='bx bx-history'></i> Riwayat</div>
+        <div class="nav-item" onclick="navigate('gacha')" id="nav-gacha"><i class='bx bxs-gift'></i> Gacha</div>
+        <div class="nav-item" onclick="navigate('badges')" id="nav-badges"><i class='bx bxs-medal'></i> Badge</div>
+        <div class="nav-item" onclick="navigate('profil')" id="nav-profil"><i class='bx bxs-user-circle'></i> Profil</div>
+    </div>
 
 <script>
-/* =========================================================
-   0. SAKURA PETALS
-   ========================================================= */
-(function spawnPetals(){
-  const wrap = document.getElementById('sakura');
-  const N = 22;
-  for(let i=0;i<N;i++){
-    const p = document.createElement('div');
-    p.className='petal';
-    const size = 8+Math.random()*12;
-    p.style.width = p.style.height = size+'px';
-    p.style.left = Math.random()*100+'%';
-    p.style.animationDuration = (10+Math.random()*10)+'s';
-    p.style.animationDelay = (-Math.random()*15)+'s';
-    p.style.opacity = 0.45+Math.random()*0.4;
-    wrap.appendChild(p);
-  }
-})();
+/* =====================================================================
+   SIBHATIK V6 — LOGIC
+   ===================================================================== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx_gKYQThLOqsul1xPdbz2Xb7MYEC7K7IetSMR34_NAzkZDIZAHs8m-JDQJXpdSY-SAog/exec";
 
-/* =========================================================
-   1. CONSTANTS & SEED
-   ========================================================= */
-const KEY='absensi_ecafe_sakura_v2';
-const today=()=>new Date().toISOString().slice(0,10);
-const now=()=>new Date().toISOString();
-const uid=(p='id')=>p+'_'+Math.random().toString(36).slice(2,9);
-const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
-const fmtTime=iso=>new Date(iso).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
-const fmtCountdown=iso=>{
+/* ---------- HELPERS ---------- */
+const LS = {
+  get(k, d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+};
+const todayStr = () => new Date().toISOString().slice(0,10);
+const nowISO   = () => new Date().toISOString();
+const uid      = (p='id') => p+'_'+Math.random().toString(36).slice(2,9);
+const rp       = n => 'Rp'+Number(n).toLocaleString('id-ID');
+const fmtTime  = iso => new Date(iso).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
+const fmtCount = iso => {
   const ms=new Date(iso)-new Date();
   if(ms<=0) return 'HANGUS';
-  const d=Math.floor(ms/86400000), h=Math.floor(ms%86400000/3600000), m=Math.floor(ms%3600000/60000);
+  const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);
   return `${d}h ${h}j ${m}m`;
 };
 
-/* Pool hadiah baru: UANG hanya Epic ke atas */
-const DEFAULT_POOL = [
-  {id:'p1', nama:'Badge "Sakura Pemula"', tipe:'badge', nominal:0, rarity:'Common', stock:999, probability:0.30},
-  {id:'p2', nama:'Title "Rajin Datang"', tipe:'title', nominal:0, rarity:'Common', stock:999, probability:0.15},
-  {id:'p3', nama:'Badge "Kelas Bersih"', tipe:'badge', nominal:0, rarity:'Uncommon', stock:80, probability:0.15},
-  {id:'p4', nama:'Title "Streak Keeper"', tipe:'title', nominal:0, rarity:'Uncommon', stock:80, probability:0.10},
-  {id:'p5', nama:'Badge "Sakura Elite"', tipe:'badge', nominal:0, rarity:'Rare', stock:40, probability:0.10},
-  // Rare = kesempatan voucher kecil (bukan jaminan uang)
-  {id:'p6', nama:'Kesempatan Voucher Rp1.000', tipe:'voucher_chance', nominal:1000, chance:0.30, rarity:'Rare', stock:40, probability:0.08},
-  {id:'p7', nama:'Voucher E-Cafe Rp1.000', tipe:'voucher', nominal:1000, rarity:'Epic', stock:12, probability:0.05},
-  {id:'p8', nama:'Voucher E-Cafe Rp2.000', tipe:'voucher', nominal:2000, rarity:'Epic', stock:8, probability:0.03},
-  {id:'p9', nama:'Voucher E-Cafe Rp3.000', tipe:'voucher', nominal:3000, rarity:'Epic', stock:6, probability:0.01},
-  {id:'p10', nama:'Voucher E-Cafe Rp5.000', tipe:'voucher', nominal:5000, rarity:'Legendary', stock:3, probability:0.015},
-  {id:'p11', nama:'Voucher E-Cafe Rp15.000', tipe:'voucher', nominal:15000, rarity:'Legendary', stock:1, probability:0.005},
-  {id:'p12', nama:'Voucher E-Cafe Rp25.000', tipe:'voucher', nominal:25000, rarity:'Mythic', stock:1, probability:0.005},
+/* ---------- KOIN: NILAI PECAHAN PER RARITY ---------- */
+const COIN_VALUE = {
+  Common: 50,
+  Uncommon: 100,
+  Rare: 250,
+  Epic: 500,
+  Legendary: 1000,
+  Mythic: 2500,
+  Secret: 5000
+};
+const KOIN_PER_VOUCHER = 1000; // 1000 koin = voucher Rp1.000
+
+/* ---------- DEMO ACCOUNTS ---------- */
+const DEMO_ACCOUNTS = [
+  {
+    id:'ABID_HANIF', nama:'ABID HANIF ABQARY', kelas:'X-B', role:'siswa',
+    desc:'Siswa berprestasi • 2 tiket • 4 badge (ada duplikat!) • SAMPLE',
+    seed:{
+      streak: 5,
+      tickets: 2,
+      coins: 300,
+      badges:[
+        {id:'bdg_seed1', nama:'Badge "Sakura Pemula"', icon:'🌸', rarity:'Common',    serial:1, serialCode:'R-COMMON-0001',    obtainedAt:nowISO()},
+        {id:'bdg_seed1b',nama:'Badge "Sakura Pemula"', icon:'🌸', rarity:'Common',    serial:2, serialCode:'R-COMMON-0002',    obtainedAt:nowISO()},
+        {id:'bdg_seed2', nama:'Badge "Sakura Elite"',  icon:'🌸', rarity:'Rare',      serial:1, serialCode:'R-RARE-0001',      obtainedAt:nowISO()},
+        {id:'bdg_seed3', nama:'Badge "Sakura Hantu"',  icon:'👻', rarity:'Secret',    serial:1, serialCode:'R-SECRET-0001',    obtainedAt:nowISO()},
+      ],
+      vouchers:[
+        {id:'v_seed1', kode:'ECAFE-AAAA', nominal:2000, sumber:'gacha', status:'aktif',
+         createdAt:nowISO(), expiredAt:new Date(Date.now()+7*86400000).toISOString(), transferCount:0},
+        {id:'v_seed2', kode:'ECAFE-TOPUP1', nominal:1000, sumber:'topup', status:'aktif',
+         createdAt:nowISO(), expiredAt:new Date(Date.now()+7*86400000).toISOString(), transferCount:0},
+      ],
+    }
+  },
+  {
+    id:'BUDI_SANTOSO', nama:'BUDI SANTOSO', kelas:'X-B', role:'siswa',
+    desc:'Streak 4 (hampir milestone) • 0 tiket',
+    seed:{ streak:4, tickets:0, coins:0, badges:[], vouchers:[] }
+  },
+  {
+    id:'DEWI_LESTARI', nama:'DEWI LESTARI', kelas:'X-B', role:'siswa',
+    desc:'Voucher hasil gift (uji decay) • 1 tiket',
+    seed:{
+      streak:2, tickets:1, coins:0,
+      badges:[
+        {id:'bdg_seed4', nama:'Badge "Bintang Kelas"', icon:'⭐', rarity:'Uncommon', serial:1, serialCode:'R-UNCOMMON-0001', obtainedAt:nowISO()},
+      ],
+      vouchers:[
+        {id:'v_seed3', kode:'ECAFE-GIFT1', nominal:5000, sumber:'gacha', status:'aktif',
+         createdAt:nowISO(), expiredAt:new Date(Date.now()+4*86400000).toISOString(), transferCount:1},
+      ],
+    }
+  },
+  {
+    id:'BU_RATNA', nama:'Bu Ratna (Guru)', kelas:'-', role:'guru',
+    desc:'Akun guru — lihat QR kelas',
+    seed:{ streak:0, tickets:0, coins:0, badges:[], vouchers:[] }
+  },
 ];
 
-function seed(){
-  const exp = new Date(Date.now()+7*86400000).toISOString();
-  return {
-    currentUser:'S03',
-    students:[
-      {id:'S01', nama:'Ayu Lestari', kelas:'X-1', role:'siswa', streak:3, badges:[]},
-      {id:'S02', nama:'Budi Santoso', kelas:'X-1', role:'siswa', streak:4, badges:[]},
-      {id:'S03', nama:'Citra Dewi', kelas:'X-1', role:'siswa', streak:5, badges:[]},
-      {id:'S04', nama:'Doni Pratama', kelas:'X-1', role:'siswa', streak:0, badges:[]},
-      {id:'S05', nama:'Eka Putri', kelas:'X-1', role:'siswa', streak:2, badges:[]},
-      {id:'SEC1', nama:'Sekretaris X-1 (Ayu)', kelas:'X-1', role:'sekretaris', streak:0, badges:[]},
-      {id:'GURU1', nama:'Bu Ratna (Guru)', kelas:'-', role:'guru', streak:0, badges:[]},
-    ],
-    classes:[{id:'X-1', nama:'X-1', sekretarisId:'SEC1', guruId:'GURU1'}],
-    attendance:[
-      {id:uid('att'), studentId:'S03', tanggal:today(), jamMasuk:new Date(Date.now()-3600000).toISOString(),
-       statusWaktu:'tepat', rfid:true, sekretaris:true, guru:true, validitas:'terverifikasi'}
-    ],
-    gachaTickets:[
-      {id:uid('tkt'), studentId:'S03', earnedAt:now(), usedAt:null, status:'available'},
-      {id:uid('tkt'), studentId:'S03', earnedAt:now(), usedAt:null, status:'available'},
-    ],
-    gachaPool: DEFAULT_POOL.map(p=>({...p})),
-    gachaHistory:[],
-    vouchers:[
-      {id:'V1', kode:'ECAFE-AAAA', studentId:'S01', nominal:2000, sumber:'gacha', status:'aktif',
-       createdAt:now(), expiredAt:exp, transferCount:0},
-      {id:'V2', kode:'ECAFE-BBBB', studentId:'S02', nominal:5000, sumber:'gacha', status:'aktif',
-       createdAt:now(), expiredAt:exp, transferCount:0},
-      {id:'V3', kode:'ECAFE-CCCC', studentId:'S03', nominal:1000, sumber:'topup', status:'aktif',
-       createdAt:now(), expiredAt:exp, transferCount:0},
-    ],
-    voucherLogs:[
-      {id:uid('vl'), voucherId:'V1', action:'reward_gacha', fromId:null, toId:'S01', timestamp:now()},
-    ],
-    voucherUsage:[],
-    sysLogs:[{id:uid('l'), msg:'Sistem di-seed 🌸', timestamp:now()}]
+/* ---------- STATE ---------- */
+let STUDENT_ID = localStorage.getItem('sibhatik_active_user') || 'ABID_HANIF';
+let userRole='siswa';
+let qrInterval,timeLeft=300,html5QrCode=null;
+let toastTimeout;
+let gachaBusy=false;
+
+function accountKey(suffix){ return `sibhatik_${STUDENT_ID}_${suffix}`; }
+const ACC = {
+  get:(s,d)=>LS.get(accountKey(s), d),
+  set:(s,v)=>LS.set(accountKey(s), v)
+};
+
+/* ---------- GACHA POOL ---------- */
+const DEFAULT_POOL = [
+  {id:'p1', nama:'Badge "Sakura Pemula"', tipe:'badge', badgeIcon:'🌸', rarity:'Common', stock:999, prob:0.22},
+  {id:'p2', nama:'Title "Rajin Datang"',  tipe:'title', badgeIcon:'📜', rarity:'Common', stock:999, prob:0.13},
+  {id:'p3', nama:'Badge "Kelas Bersih"',  tipe:'badge', badgeIcon:'🧹', rarity:'Common', stock:999, prob:0.10},
+  {id:'p4', nama:'Badge "Streak Keeper"', tipe:'badge', badgeIcon:'🔥', rarity:'Uncommon', stock:99, prob:0.12},
+  {id:'p5', nama:'Badge "Bintang Kelas"', tipe:'badge', badgeIcon:'⭐', rarity:'Uncommon', stock:99, prob:0.08},
+  {id:'p6', nama:'Title "Disiplin"',      tipe:'title', badgeIcon:'🕒', rarity:'Uncommon', stock:99, prob:0.05},
+  {id:'p7', nama:'Badge "Sakura Elite"',  tipe:'badge', badgeIcon:'🌸', rarity:'Rare', stock:50, prob:0.08},
+  {id:'p8', nama:'Kesempatan Voucher Rp1.000', tipe:'voucher_chance', nominal:1000, chance:0.30, badgeIcon:'🎫', rarity:'Rare', stock:50, prob:0.06},
+  {id:'p9', nama:'Title "Sakura Guardian"', tipe:'title', badgeIcon:'🛡', rarity:'Rare', stock:50, prob:0.04},
+  {id:'p10', nama:'Voucher E-Cafe Rp1.000', tipe:'voucher', nominal:1000, badgeIcon:'🎫', rarity:'Epic', stock:15, prob:0.04},
+  {id:'p11', nama:'Voucher E-Cafe Rp2.000', tipe:'voucher', nominal:2000, badgeIcon:'🎫', rarity:'Epic', stock:10, prob:0.02},
+  {id:'p12', nama:'Voucher E-Cafe Rp3.000', tipe:'voucher', nominal:3000, badgeIcon:'🎫', rarity:'Epic', stock:8, prob:0.01},
+  {id:'p13', nama:'Voucher E-Cafe Rp5.000', tipe:'voucher', nominal:5000, badgeIcon:'🎫', rarity:'Legendary', stock:4, prob:0.012},
+  {id:'p14', nama:'Voucher E-Cafe Rp15.000', tipe:'voucher', nominal:15000, badgeIcon:'🎫', rarity:'Legendary', stock:2, prob:0.005},
+  {id:'p15', nama:'Voucher E-Cafe Rp25.000', tipe:'voucher', nominal:25000, badgeIcon:'👑', rarity:'Mythic', stock:1, prob:0.004},
+  {id:'p16', nama:'Badge "Sakura Hantu"', tipe:'badge', badgeIcon:'👻', rarity:'Secret', stock:3, prob:0.001},
+  {id:'p17', nama:'Badge "Kaisar Kelas"', tipe:'badge', badgeIcon:'👑', rarity:'Secret', stock:1, prob:0.0005},
+];
+const RARITY_COLOR = {
+  Common:'#8894a6', Uncommon:'#4caf7d', Rare:'#4a7fb5',
+  Epic:'#8b6fc9', Legendary:'#f4b860', Mythic:'#ec7ca5', Secret:'#111'
+};
+
+/* ---------- INIT ACCOUNT ---------- */
+function seedAccount(acc){
+  const s = acc.seed || {};
+  ACC.set('streak',    s.streak||0);
+  ACC.set('tickets',   Array.from({length:s.tickets||0}, ()=>({id:uid('tkt'),earnedAt:nowISO(),usedAt:null,status:'available'})));
+  ACC.set('badges',    s.badges||[]);
+  ACC.set('coins',     s.coins||0);
+  ACC.set('vouchers',  s.vouchers||[]);
+  ACC.set('vlogs',     []);
+  ACC.set('vusage',    []);
+  ACC.set('gacha_hist',[]);
+  ACC.set('att',       []);
+  ACC.set('att_today', null);
+  ACC.set('daily',     {lastClaim:null});
+  ACC.set('equipped',  null);
+  const serial = {Common:0,Uncommon:0,Rare:0,Epic:0,Legendary:0,Mythic:0,Secret:0};
+  (s.badges||[]).forEach(b=>{ serial[b.rarity] = Math.max(serial[b.rarity]||0, b.serial||1); });
+  ACC.set('serial', serial);
+  ACC.set('seeded', '1');
+}
+
+function initStorage(){
+  if(!LS.get('sibhatik_pool')) LS.set('sibhatik_pool', DEFAULT_POOL.map(p=>({...p})));
+  const acc = DEMO_ACCOUNTS.find(a=>a.id===STUDENT_ID) || DEMO_ACCOUNTS[0];
+  STUDENT_ID = acc.id;
+  if(!ACC.get('seeded')) seedAccount(acc);
+  userRole = acc.role;
+}
+initStorage();
+
+/* ---------- TOAST ---------- */
+function showToast(message, type='success'){
+  const toast=document.getElementById('customToast');
+  const icon=document.getElementById('toastIcon');
+  document.getElementById('toastMessage').innerText=message;
+  if(type==='error'){ toast.classList.add('error'); icon.className='bx bx-error-circle toast-icon'; }
+  else{ toast.classList.remove('error'); icon.className='bx bx-check-circle toast-icon'; }
+  toast.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout=setTimeout(()=>toast.classList.remove('show'),3000);
+}
+
+/* ---------- NAVIGATE ---------- */
+function navigate(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  document.getElementById('btnBack').style.display = pageId==='home' ? 'none' : 'block';
+  const titles={home:'SIBHATIK',presensi:'Presensi',laporan:'Laporan',ijin:'Form Ijin',galeri:'Galeri',profil:'Profil',gacha:'Gacha Sakura',badges:'Koleksi Badge',voucher:'Voucher E-Cafe'};
+  document.getElementById('pageTitle').innerText=titles[pageId]||'SIBHATIK';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navMap={home:'nav-home',laporan:'nav-laporan',galeri:'nav-galeri',profil:'nav-profil',gacha:'nav-gacha',badges:'nav-badges'};
+  if(navMap[pageId]) document.getElementById(navMap[pageId]).classList.add('active');
+  window.scrollTo(0,0);
+  if(pageId==='presensi') renderPresensiUI();
+  if(pageId==='laporan')  ambilDataPresensi();
+  if(pageId==='galeri')   { ambilDataPrestasi(); ambilDataKarya(); }
+  if(pageId==='gacha')    renderGachaPage();
+  if(pageId==='badges')   renderBadgesPage();
+  if(pageId==='voucher')  renderVoucherPage();
+  if(pageId==='profil')   { renderProfil(); renderAccountSwitcher(); }
+  if(pageId==='home')     renderHome();
+  updateMenuBadge();
+}
+
+/* ---------- ACCOUNT SWITCH ---------- */
+function switchAccount(id){
+  const acc = DEMO_ACCOUNTS.find(a=>a.id===id);
+  if(!acc) return;
+  localStorage.setItem('sibhatik_active_user', id);
+  STUDENT_ID = id;
+  if(!ACC.get('seeded')) seedAccount(acc);
+  userRole = acc.role;
+  document.getElementById('homeNama').innerText = acc.nama;
+  document.getElementById('profileNama').innerText = acc.nama;
+  document.getElementById('homeKelas').innerText = `Kelas : ${acc.kelas}`;
+  document.getElementById('profileKelas').innerText = `Kelas ${acc.kelas}`;
+  document.getElementById('roleSwitchText').innerText =
+    userRole==='siswa' ? "Simulasi: Ganti ke Akun Guru" : "Simulasi: Ganti ke Akun Siswa";
+  showToast(`Beralih ke: ${acc.nama}`);
+  renderAccountSwitcher();
+  renderHome(); renderProfil(); updateMenuBadge(); renderStreakUI();
+  if(document.getElementById('gacha').classList.contains('active')) renderGachaPage();
+  if(document.getElementById('badges').classList.contains('active')) renderBadgesPage();
+  navigate('home');
+}
+
+function renderAccountSwitcher(){
+  const c=document.getElementById('accList');
+  if(!c) return;
+  c.innerHTML = DEMO_ACCOUNTS.map(a=>`
+    <div class="acc-item ${a.id===STUDENT_ID?'active':''}" onclick="switchAccount('${a.id}')">
+      <div>
+        <div class="ai-name">${a.nama}${a.id==='ABID_HANIF'?'<span class="sample-tag">SAMPLE</span>':''}</div>
+        <div class="ai-desc">${a.desc}</div>
+      </div>
+      <span class="ai-role">${a.role.toUpperCase()}</span>
+    </div>
+  `).join('');
+}
+
+/* ---------- ROLE ---------- */
+function toggleRole(){
+  userRole = userRole==='siswa'?'guru':'siswa';
+  document.getElementById('roleSwitchText').innerText = userRole==='siswa'?"Simulasi: Ganti ke Akun Guru":"Simulasi: Ganti ke Akun Siswa";
+  const nama = userRole==='siswa' ? (DEMO_ACCOUNTS.find(a=>a.id===STUDENT_ID)?.nama || 'ABID HANIF ABQARY') : 'Bpk. Budi';
+  document.getElementById('homeNama').innerText = nama;
+  document.getElementById('profileNama').innerText = nama;
+  showToast(`Beralih ke Mode ${userRole.toUpperCase()}`);
+  if(document.getElementById('presensi').classList.contains('active')) renderPresensiUI();
+}
+function renderPresensiUI(){
+  document.getElementById('uiSiswa').style.display = userRole==='siswa'?'block':'none';
+  document.getElementById('uiGuru').style.display = userRole==='guru'?'block':'none';
+  if(userRole==='guru') generateQR();
+  else renderStreakUI();
+}
+
+/* ---------- CLOCK ---------- */
+function updateClock(){
+  const now=new Date();
+  document.getElementById('jam').innerText=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  document.getElementById('liveClock').innerText=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  const h=now.getHours();
+  document.getElementById('sapaan').innerText = h>=4&&h<11?'Selamat Pagi':h>=11&&h<15?'Selamat Siang':h>=15&&h<18?'Selamat Sore':'Selamat Malam';
+}
+setInterval(updateClock,1000); updateClock();
+
+/* ---------- QR ---------- */
+function generateQR(){
+  document.getElementById("qrcode").innerHTML="";
+  new QRCode(document.getElementById("qrcode"), {text:"PRESENSI-XB", width:200, height:200});
+  clearInterval(qrInterval); timeLeft=300;
+  qrInterval=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('qrTimer').innerText=`0${Math.floor(timeLeft/60)}:${String(timeLeft%60).padStart(2,'0')}`;
+    if(timeLeft<=0){ clearInterval(qrInterval); showToast("QR Expired",'error'); }
+  },1000);
+}
+
+/* ---------- ABSEN ---------- */
+function absen(tipe){
+  const now=new Date();
+  const jam=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  const hour=now.getHours();
+  const statusWaktu = hour<7 ? 'tepat' : 'terlambat';
+
+  const att=ACC.get('att',[]);
+  const existing=att.find(a=>a.tanggal===todayStr());
+  if(existing){
+    existing.jamKeluar=jam;
+    showToast(`Pulang tercatat ${jam}`);
+  } else {
+    att.push({
+      id:uid('att'), tanggal:todayStr(), jamMasuk:jam, jamKeluar:null,
+      statusWaktu, rfid:true, sekretaris:false, guru:false, validitas:'pending'
+    });
+    ACC.set('att_today', statusWaktu);
+    if(statusWaktu==='tepat'){
+      const s=ACC.get('streak',0)+1;
+      ACC.set('streak', s);
+      if(s%5===0){
+        const t=ACC.get('tickets',[]);
+        t.push({id:uid('tkt'), earnedAt:nowISO(), usedAt:null, status:'available'});
+        ACC.set('tickets', t);
+        showToast(`🎫 Tiket gacha baru! (streak ${s})`);
+      } else {
+        showToast(`Presensi ${tipe} Berhasil! Streak: ${s}`);
+      }
+    } else {
+      showToast(`Presensi ${tipe} Tercatat (terlambat)`, 'error');
+    }
+  }
+  ACC.set('att', att);
+
+  const data={action:'presensi', Tanggal:now.toLocaleDateString('id-ID'), Nama:STUDENT_ID, Kelas:"X-B", Jam:jam, Status:tipe};
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(data)}).catch(()=>{});
+
+  renderStreakUI();
+  updateMenuBadge();
+}
+
+function renderStreakUI(){
+  if(userRole!=='siswa') return;
+  const s=ACC.get('streak',0);
+  const t=ACC.get('tickets',[]).filter(x=>x.status==='available').length;
+  document.getElementById('streakNum').textContent=s;
+  document.getElementById('streakTiket').textContent=`${t} tiket`;
+  document.getElementById('streakNext').textContent=`Next: ${s%5}/5`;
+  document.getElementById('streakBar').style.width=((s%5)/5*100)+'%';
+
+  const daily=ACC.get('daily',{lastClaim:null});
+  const today=ACC.get('att_today',null);
+  const btn=document.getElementById('btnClaimDaily');
+  const card=document.getElementById('dailyClaimCard');
+  const txt=document.getElementById('dailyClaimTxt');
+  if(daily.lastClaim===todayStr()){
+    card.classList.add('done'); btn.disabled=true; btn.textContent='✓'; txt.textContent='Sudah diklaim hari ini';
+  } else if(today==='tepat'){
+    card.classList.remove('done'); btn.disabled=false; btn.textContent='Klaim'; txt.textContent='Hadiah siap diambil! 🌸';
+  } else if(today==='terlambat'){
+    card.classList.remove('done'); btn.disabled=true; btn.textContent='—'; txt.textContent='Terlambat, tidak dapat daily reward';
+  } else {
+    card.classList.remove('done'); btn.disabled=true; btn.textContent='—'; txt.textContent='Absen tepat waktu untuk klaim';
+  }
+}
+
+/* ---------- DAILY ---------- */
+function claimDaily(){
+  const daily=ACC.get('daily',{lastClaim:null});
+  if(daily.lastClaim===todayStr()){ showToast('Sudah diklaim'); return; }
+  const today=ACC.get('att_today');
+  if(today!=='tepat'){ showToast('Hanya untuk yang tepat waktu','error'); return; }
+  const t=ACC.get('tickets',[]);
+  t.push({id:uid('tkt'), earnedAt:nowISO(), usedAt:null, status:'available'});
+  ACC.set('tickets', t);
+  daily.lastClaim=todayStr(); ACC.set('daily', daily);
+  const roll=Math.random();
+  if(roll<0.15){
+    createVoucher(1000,'gacha');
+    showToast(`Daily reward: 🎫 ${rp(1000)} + 1 tiket!`);
+  } else {
+    showToast('Daily reward: 🎫 1 tiket gacha!');
+  }
+  renderStreakUI(); updateMenuBadge();
+}
+
+/* ---------- SCANNER ---------- */
+function bukaScanner(){
+  document.getElementById('scannerModal').style.display='flex';
+  html5QrCode=new Html5Qrcode("reader");
+  html5QrCode.start({facingMode:"environment"},{fps:10,qrbox:250},onScanSuccess)
+    .catch(err=>{ showToast("Gagal akses kamera",'error'); tutupScanner(); });
+}
+function onScanSuccess(decodedText){
+  tutupScanner();
+  absen('Hadir (QR)');
+}
+function tutupScanner(){
+  document.getElementById('scannerModal').style.display='none';
+  if(html5QrCode) html5QrCode.stop().then(()=>{ document.getElementById('reader').innerHTML=""; html5QrCode=null; }).catch(e=>console.log(e));
+}
+
+/* ---------- FILE HELPERS ---------- */
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader(); reader.readAsDataURL(file);
+    reader.onload=()=>resolve(reader.result); reader.onerror=e=>reject(e);
+  });
+}
+function getDriveImageUrl(driveUrl){
+  if(!driveUrl||driveUrl==="-") return "";
+  const m=driveUrl.match(/[-\w]{25,}/);
+  return m ? `https://drive.google.com/thumbnail?id=${m[0]}&sz=w500` : "";
+}
+function handleFileUpload(input, boxId, textId, iconId){
+  if(input.files&&input.files[0]){
+    let name=input.files[0].name;
+    if(name.length>20) name=name.substring(0,20)+'...';
+    document.getElementById(boxId).classList.add('success');
+    document.getElementById(textId).innerHTML=`<b>${name}</b>`;
+    document.getElementById(iconId).className='bx bx-check-circle';
+  }
+}
+
+/* ---------- API KIRIM ---------- */
+function kirimDataPresensi(tipe,jam){
+  const data={action:"presensi",Tanggal:new Date().toLocaleDateString('id-ID'),Nama:STUDENT_ID,Kelas:"X-B",Jam:jam,Status:tipe};
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(data)})
+    .then(()=>showToast(`Presensi ${tipe} Berhasil!`));
+}
+async function kirimIzin(event){
+  event.preventDefault(); showToast("Mengirim data...");
+  const file=document.getElementById('fileUploadIzin').files[0];
+  const base64=file?await fileToBase64(file):"";
+  const data={action:"izin",Tanggal:document.getElementById('ijinTanggal').value,Nama:STUDENT_ID,Jenis:document.getElementById('ijinJenis').value,Alasan:document.getElementById('ijinAlasan').value,fileBase64:base64};
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(data)})
+    .then(()=>{ showToast("Izin terkirim!"); navigate('home'); event.target.reset(); });
+}
+async function kirimPrestasi(event){
+  event.preventDefault(); showToast("Menyimpan...");
+  const file=document.getElementById('fileUploadSertifikat').files[0];
+  const base64=file?await fileToBase64(file):"";
+  const data={action:"prestasi",NamaLomba:document.getElementById('prestasiNama').value,Jenis:document.getElementById('prestasiJenis').value,Tingkat:document.getElementById('prestasiTingkat').value,Juara:document.getElementById('prestasiJuara').value,fileBase64:base64};
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(data)})
+    .then(()=>{ showToast("Prestasi ditambahkan!"); closeModal(); event.target.reset(); ambilDataPrestasi(); });
+}
+async function kirimKarya(event){
+  event.preventDefault(); showToast("Menyimpan...");
+  const tipe=document.getElementById('tipeKarya').value;
+  let file=null,base64="",teks="";
+  if(tipe==='foto'){ file=document.getElementById('fileUploadKarya').files[0]; if(file) base64=await fileToBase64(file); }
+  else if(tipe==='teks'){ teks=document.getElementById('karyaTeks').value; }
+  else { teks=document.getElementById('karyaKode').value; }
+  const data={action:"karya",Judul:document.getElementById('karyaJudul').value,tipe:tipe,kontenTeks:teks,fileBase64:base64};
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(data)})
+    .then(()=>{ showToast("Karya diunggah!"); closeModal(); event.target.reset(); ambilDataKarya(); });
+}
+
+/* ---------- API AMBIL ---------- */
+function ambilDataPresensi(){
+  const c=document.getElementById('listLaporan');
+  document.getElementById('loadingLaporan').style.display='block'; c.innerHTML='';
+  fetch(SCRIPT_URL).then(r=>r.json()).then(data=>{
+    document.getElementById('loadingLaporan').style.display='none';
+    if(!data||data.length===0){ c.innerHTML=`<div class="history-card" style="justify-content:center;">Belum ada data.</div>`; return; }
+    data.reverse().forEach(item=>{
+      if(!item.Status) return;
+      c.innerHTML+=`<div class="history-card"><div><div style="font-size:14px;font-weight:700;">${item.Tanggal}</div>
+        <div style="font-size:12px;color:var(--gray);">${item.Jam_Masuk} | ${item.Status}</div></div>
+        <div class="status-badge bg-green">${item.Nama}</div></div>`;
+    });
+  }).catch(()=>{ document.getElementById('loadingLaporan').style.display='none'; });
+}
+function ambilDataPrestasi(){
+  const c=document.getElementById('gridPrestasi');
+  document.getElementById('loadingPrestasi').style.display='block'; c.innerHTML='';
+  fetch(SCRIPT_URL+"?action=getPrestasi").then(r=>r.json()).then(data=>{
+    document.getElementById('loadingPrestasi').style.display='none';
+    (data||[]).reverse().forEach(item=>{
+      let medal=item.Juara.includes("1")?"🥇":item.Juara.includes("2")?"🥈":"🥉";
+      let thumbUrl=getDriveImageUrl(item["Link Sertifikat"]);
+      let imgHtml=thumbUrl?`<img src="${thumbUrl}" style="width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;">`:`<i class='bx bx-code-alt'></i>`;
+      c.innerHTML+=`<div class="gallery-card"><div class="gallery-img" style="background:#DBEAFE;color:#2563EB;">${imgHtml}<span class="medal">${medal}</span></div>
+        <div class="gallery-info"><div><h4>${item["Nama Lomba"]}</h4><p>${item.Tingkat}</p></div></div></div>`;
+    });
+  }).catch(()=>{ document.getElementById('loadingPrestasi').style.display='none'; });
+}
+function ambilDataKarya(){
+  const c=document.getElementById('gridKarya');
+  document.getElementById('loadingKarya').style.display='block'; c.innerHTML='';
+  fetch(SCRIPT_URL+"?action=getKarya").then(r=>r.json()).then(data=>{
+    document.getElementById('loadingKarya').style.display='none';
+    (data||[]).reverse().forEach(item=>{
+      let thumbUrl=getDriveImageUrl(item["Link Foto"]);
+      let imgHtml="";
+      if(item.Tipe==='foto'&&thumbUrl){ imgHtml=`<img src="${thumbUrl}" style="width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;">`; }
+      else{ let icon=item.Tipe==='kode'?'bx-code-block':'bx-text'; let color=item.Tipe==='kode'?'#9333EA':'#D97706'; imgHtml=`<i class='bx ${icon}' style="color:${color};"></i>`; }
+      c.innerHTML+=`<div class="gallery-card"><div class="gallery-img" style="background:#F8FAFC;">${imgHtml}</div>
+        <div class="gallery-info"><div><h4>${item.Judul}</h4><p>Karya ${item.Tipe}</p></div></div></div>`;
+    });
+  }).catch(()=>{ document.getElementById('loadingKarya').style.display='none'; });
+}
+
+/* ---------- MODAL ---------- */
+function openModal(type){
+  document.getElementById('modalOverlay').classList.add('active');
+  if(type==='prestasi') document.getElementById('modalPrestasi').classList.add('active');
+  else if(type==='karya') document.getElementById('modalKarya').classList.add('active');
+  else if(type==='badgeDetail') document.getElementById('modalBadgeDetail').classList.add('active');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.querySelectorAll('.modal-content').forEach(m=>m.classList.remove('active'));
+}
+function switchTab(tab){
+  document.querySelectorAll('.g-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.getElementById('content-prestasi').style.display=tab==='prestasi'?'block':'none';
+  document.getElementById('content-karya').style.display=tab==='karya'?'block':'none';
+}
+function ubahFormKarya(){
+  const tipe=document.getElementById('tipeKarya').value;
+  document.getElementById('formFotoKarya').style.display=tipe==='foto'?'block':'none';
+  document.getElementById('formTeksKarya').style.display=tipe==='teks'?'block':'none';
+  document.getElementById('formKodeKarya').style.display=tipe==='kode'?'block':'none';
+}
+
+/* =====================================================================
+   GACHA SYSTEM
+   ===================================================================== */
+function getPool(){ return LS.get('sibhatik_pool', DEFAULT_POOL); }
+function savePool(p){ LS.set('sibhatik_pool', p); }
+
+function createVoucher(nominal, sumber='gacha'){
+  const v={
+    id:uid('V'),
+    kode:'ECAFE-'+Math.random().toString(36).slice(2,6).toUpperCase(),
+    nominal, sumber, status:'aktif',
+    createdAt:nowISO(),
+    expiredAt:new Date(Date.now()+7*86400000).toISOString(),
+    transferCount:0
   };
+  const vs=ACC.get('vouchers',[]); vs.unshift(v); ACC.set('vouchers', vs);
+  return v;
 }
-let DB = load();
-function load(){
-  try{ const s=localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){}
-  const d=seed(); localStorage.setItem(KEY,JSON.stringify(d)); return d;
+function nextSerial(rarity){
+  const s=ACC.get('serial',{});
+  s[rarity]=(s[rarity]||0)+1;
+  ACC.set('serial', s);
+  return s[rarity];
 }
-function save(){ localStorage.setItem(KEY,JSON.stringify(DB)); }
+function giveBadge(prize){
+  const serial=nextSerial(prize.rarity);
+  const badge={
+    id:uid('bdg'),
+    nama:prize.nama,
+    icon:prize.badgeIcon||'🏅',
+    rarity:prize.rarity,
+    tipe:prize.tipe,
+    serial:serial,
+    obtainedAt:nowISO(),
+    serialCode:`R-${prize.rarity.toUpperCase()}-${String(serial).padStart(4,'0')}`
+  };
+  const list=ACC.get('badges',[]);
+  list.unshift(badge);
+  ACC.set('badges', list);
+  return badge;
+}
 
-/* =========================================================
-   2. HELPERS
-   ========================================================= */
-const me=()=>DB.students.find(s=>s.id===DB.currentUser);
-const log=msg=>{DB.sysLogs.unshift({id:uid('l'),msg,timestamp:now()});save();};
-const getAttToday=sid=>DB.attendance.find(a=>a.studentId===sid&&a.tanggal===today());
-const ticketAvailable=()=>DB.gachaTickets.filter(t=>t.studentId===DB.currentUser&&t.status==='available');
-
-function toast(msg){
-  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
-  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);
+function weightedPick(pool){
+  const avail = pool.filter(p => p.stock > 0);
+  if(!avail.length) return null;
+  const sum = avail.reduce((a,b)=>a+b.prob,0);
+  let r = Math.random()*sum;
+  for(const p of avail){ r -= p.prob; if(r<=0) return p; }
+  return avail[avail.length-1];
 }
+
+async function spinGacha(){
+  if(gachaBusy) return;
+  const tiks=ACC.get('tickets',[]);
+  const avail=tiks.find(t=>t.status==='available');
+  if(!avail){ showToast('Tidak ada tiket. Rajin absen tepat waktu ya! 🌸','error'); return; }
+  gachaBusy=true;
+  const btn=document.getElementById('btnSpin');
+  btn.disabled=true;
+
+  const idle=document.getElementById('gachaIdle');
+  const reel=document.getElementById('gachaReel');
+  const track=document.getElementById('gachaTrack');
+  const revealBox=document.getElementById('gachaReveal');
+  const revealCard=document.getElementById('revealCard');
+
+  idle.style.display='none';
+  revealBox.classList.remove('on');
+  revealCard.innerHTML='';
+  reel.classList.add('on');
+
+  const poolNow = getPool().filter(p=>p.stock>0);
+  const samplingPool = poolNow.length ? poolNow : DEFAULT_POOL;
+  const chosen = weightedPick(samplingPool);
+  if(!chosen){
+    showToast('Pool kosong!','error');
+    gachaBusy=false; btn.disabled=false;
+    reel.classList.remove('on'); idle.style.display='';
+    return;
+  }
+
+  const TOTAL = 30;
+  const LANDING = 22;
+  track.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    let p;
+    if(i===LANDING) p = chosen;
+    else p = weightedPick(samplingPool);
+    const el=document.createElement('div');
+    el.className=`reel-item r-${p.rarity}`;
+    el.textContent=`${p.badgeIcon||'🎁'} ${p.nama}`;
+    track.appendChild(el);
+  }
+
+  const items = [...track.children];
+  const landingEl = items[LANDING];
+  const stageH = document.getElementById('gachaStage').clientHeight;
+  const targetY = landingEl.offsetTop + landingEl.offsetHeight/2 - stageH/2;
+
+  const fastDur=1400;
+  const fastStart=performance.now();
+  track.style.transition='none';
+  track.style.transform='translateY(0)';
+
+  function phase1(now){
+    const t=(now-fastStart)/fastDur;
+    if(t<1){
+      const offset = t*t*targetY*0.65;
+      track.style.transform=`translateY(-${offset}px)`;
+      requestAnimationFrame(phase1);
+    } else {
+      phase2();
+    }
+  }
+  requestAnimationFrame(phase1);
+
+  function phase2(){
+    track.style.transition='transform 750ms cubic-bezier(0.22, 1, 0.36, 1)';
+    track.style.transform=`translateY(-${targetY}px)`;
+
+    if(chosen.stock<900){
+      const p=getPool();
+      const real=p.find(x=>x.id===chosen.id);
+      if(real) real.stock=Math.max(0, real.stock-1);
+      savePool(p);
+    }
+
+    setTimeout(()=>{
+      reel.classList.remove('on');
+      revealCard.innerHTML=`<div class="r-${chosen.rarity}" style="font-size:11px;letter-spacing:1px;margin-bottom:4px;font-weight:800;">${chosen.rarity.toUpperCase()}</div>
+        <div class="prizename">${chosen.badgeIcon||'🎁'} ${chosen.nama}</div>
+        <div id="revealExtra"></div>`;
+      revealBox.classList.add('on');
+      finalizeReward(chosen, avail, btn);
+    }, 780);
+  }
+}
+
+function finalizeReward(chosen, ticket, btn){
+  const tks=ACC.get('tickets',[]);
+  const t=tks.find(x=>x.id===ticket.id);
+  if(t){ t.status='used'; t.usedAt=nowISO(); ACC.set('tickets', tks); }
+
+  const hist=ACC.get('gacha_hist',[]);
+  hist.unshift({id:uid('gh'), prizeName:chosen.nama, rarity:chosen.rarity, nominal:0, timestamp:nowISO()});
+
+  let extraHtml='';
+  let voucherNominal=0;
+
+  if(chosen.tipe==='voucher'){
+    voucherNominal=chosen.nominal;
+    const v=createVoucher(voucherNominal,'gacha');
+    extraHtml=`<div class="prizeval">${rp(voucherNominal)}</div><div class="serial">Kode: ${v.kode}</div>`;
+    showToast(`🎫 Voucher ${rp(voucherNominal)} diperoleh!`);
+  } else if(chosen.tipe==='voucher_chance'){
+    const won=Math.random()<(chosen.chance||0.3);
+    if(won){
+      voucherNominal=chosen.nominal;
+      const v=createVoucher(voucherNominal,'gacha');
+      extraHtml=`<div class="prizeval">${rp(voucherNominal)}</div><div class="serial">Kode: ${v.kode}</div>`;
+      showToast(`Kesempatan berhasil! ${rp(voucherNominal)}`);
+    } else {
+      const consolation={nama:'Badge "Hampir Beruntung"', badgeIcon:'🍀', rarity:'Rare', tipe:'badge'};
+      const b=giveBadge(consolation);
+      extraHtml=`<div style="color:#4a7fb5;font-weight:800;font-size:14px;">${b.nama}</div><div class="serial">Serial: ${b.serialCode}</div>`;
+      showToast('Belum beruntung — dapat badge consolation 🌸');
+    }
+  } else {
+    const b=giveBadge(chosen);
+    extraHtml=`<div style="color:${RARITY_COLOR[chosen.rarity]};font-weight:800;font-size:13px;margin-top:4px;">${b.nama}</div>
+      <div class="serial">Serial: ${b.serialCode}</div>`;
+    showToast(`🏅 Badge baru: ${b.nama}`);
+  }
+
+  document.getElementById('revealExtra').innerHTML=extraHtml;
+  hist[0].nominal=voucherNominal;
+  hist[0].prizeName=chosen.nama;
+  ACC.set('gacha_hist', hist);
+
+  burstSakura();
+  gachaBusy=false;
+  btn.disabled=false;
+
+  setTimeout(()=>{
+    document.getElementById('gachaIdle').style.display='';
+    document.getElementById('gachaReveal').classList.remove('on');
+    renderGachaPage();
+    updateMenuBadge();
+  }, 2800);
+}
+
 function burstSakura(){
   for(let i=0;i<14;i++){
     const s=document.createElement('div');
-    s.className='spark';s.textContent='🌸';
+    s.className='spark'; s.textContent='🌸';
     s.style.left=(window.innerWidth/2)+'px';
     s.style.top=(window.innerHeight/2)+'px';
     s.style.setProperty('--dx',(Math.random()*300-150)+'px');
@@ -545,332 +1313,343 @@ function burstSakura(){
   }
 }
 
-/* =========================================================
-   3. ABSENSI
-   ========================================================= */
-function doAbsenMandiri(){
-  const sid=DB.currentUser;
-  if(me()?.role!=='siswa'){ toast('Hanya siswa yang bisa absen mandiri'); return; }
-  if(getAttToday(sid)){ toast('Sudah absen hari ini'); return; }
-  const hour=new Date().getHours();
-  const statusWaktu = hour<7?'tepat':'terlambat';
-  DB.attendance.push({
-    id:uid('att'), studentId:sid, tanggal:today(), jamMasuk:now(),
-    statusWaktu, rfid:false, sekretaris:false, guru:false, validitas:'pending'
-  });
-  save(); log(`Absen mandiri ${sid} (${statusWaktu})`);
-  toast(`Absen tercatat: ${statusWaktu.toUpperCase()}`);
-  renderAll();
+/* ---------- TOMBOL SAMPLE ---------- */
+function isSampleAccount(){ return STUDENT_ID === 'ABID_HANIF'; }
+
+function tambahTiketSample(){
+  if(!isSampleAccount()){ showToast('Hanya untuk akun sampel','error'); return; }
+  const t=ACC.get('tickets',[]);
+  t.push({id:uid('tkt'), earnedAt:nowISO(), usedAt:null, status:'available'});
+  ACC.set('tickets', t);
+  showToast('🎫 +1 tiket sample ditambahkan');
+  renderGachaPage();
+  updateMenuBadge();
+  renderStreakUI();
 }
 
-function doRfid(idKartu){
-  const sid=(idKartu||'').trim().toUpperCase();
-  if(!DB.students.find(s=>s.id===sid)){ toast('ID kartu tidak dikenal'); return; }
-  const att=getAttToday(sid);
-  if(!att){ toast('Siswa belum absen mandiri'); return; }
-  att.rfid=true; save();
-  log(`RFID tap ${sid}`); toast(`RFID ${sid} OK`); renderAll();
-}
+function renderGachaPage(){
+  const tiks=ACC.get('tickets',[]).filter(t=>t.status==='available').length;
+  document.getElementById('gachaTicketCount').textContent=tiks;
+  const coinEl=document.getElementById('gachaCoinCount');
+  if(coinEl) coinEl.textContent=ACC.get('coins',0);
+  document.getElementById('btnSpin').disabled = tiks===0 || gachaBusy;
 
-function setVerifikasi(attId, peran, val){
-  const att=DB.attendance.find(a=>a.id===attId); if(!att) return;
-  att[peran]=val;
-  if(att.rfid && att.sekretaris && att.guru) att.validitas='terverifikasi';
-  else if(!val && (peran==='sekretaris'||peran==='guru')) att.validitas='ditolak';
-  else att.validitas='pending';
-  save(); log(`Verifikasi ${peran} ${att.studentId} = ${val}`);
-  if(att.validitas==='terverifikasi' && att.statusWaktu==='tepat'){
-    const st=DB.students.find(s=>s.id===att.studentId);
-    if(st){
-      st.streak=(st.streak||0)+1;
-      if(st.streak%5===0){
-        DB.gachaTickets.push({id:uid('tkt'),studentId:st.id,earnedAt:now(),usedAt:null,status:'available'});
-        log(`Tiket gacha baru untuk ${st.id} (streak ${st.streak})`);
-      }
-    }
-  }
-  renderAll();
-}
+  const sampleBar = document.getElementById('sampleToolbar');
+  if(sampleBar) sampleBar.style.display = isSampleAccount() ? 'block' : 'none';
 
-/* =========================================================
-   4. GACHA (Epic+ = uang)
-   ========================================================= */
-function giveBadgeOrTitle(sid, item){
-  const st=DB.students.find(s=>s.id===sid);
-  if(!st) return;
-  st.badges=st.badges||[];
-  st.badges.push({nama:item.nama, tipe:item.tipe, rarity:item.rarity, at:now()});
-}
-function giveVoucher(sid, nominal, source='gacha'){
-  const exp=new Date(Date.now()+7*86400000).toISOString();
-  const v={
-    id:uid('V'), kode:'ECAFE-'+Math.random().toString(36).slice(2,6).toUpperCase(),
-    studentId:sid, nominal, sumber:source, status:'aktif',
-    createdAt:now(), expiredAt:exp, transferCount:0
-  };
-  DB.vouchers.unshift(v);
-  DB.voucherLogs.unshift({id:uid('vl'),voucherId:v.id,action:'reward_gacha',fromId:null,toId:sid,timestamp:now()});
-  return v;
-}
-
-function spinGacha(){
-  const tiks=ticketAvailable();
-  if(tiks.length===0){ toast('Tidak ada tiket tersedia'); return; }
-  const t=tiks[0];
-  const box=document.getElementById('gachaBox');
-  const icon=document.getElementById('gachaIcon');
-  const res=document.getElementById('gachaResult');
-  box.classList.add('spinning'); res.innerHTML='';
-  document.getElementById('btnSpin').disabled=true;
-
-  setTimeout(()=>{
-    const pool=DB.gachaPool.filter(p=>p.stock>0);
-    if(pool.length===0){ box.classList.remove('spinning'); toast('Semua hadiah habis!'); document.getElementById('btnSpin').disabled=false; return; }
-    const sum=pool.reduce((a,b)=>a+b.probability,0);
-    let r=Math.random()*sum, chosen=pool[0];
-    for(const p of pool){ r-=p.probability; if(r<=0){ chosen=p; break; } }
-    chosen.stock--;
-    t.status='used'; t.usedAt=now();
-
-    let finalText='', extra='', voucherNominal=0;
-
-    // KASUS: voucher_chance (Rare) — lempar koin
-    if(chosen.tipe==='voucher_chance'){
-      const won = Math.random() < (chosen.chance||0.3);
-      if(won){
-        voucherNominal = chosen.nominal;
-        const v = giveVoucher(DB.currentUser, voucherNominal);
-        finalText = `Kesempatan berhasil! ${rp(voucherNominal)}`;
-        extra = `<div class="muted">Voucher ${v.kode} ditambahkan</div>`;
-      } else {
-        giveBadgeOrTitle(DB.currentUser, {nama:'Badge "Hampir Beruntung"', tipe:'badge', rarity:'Rare'});
-        finalText = 'Badge "Hampir Beruntung"';
-        extra = `<div class="muted">Belum beruntung — dapat badge consolation 🌸</div>`;
-      }
-    }
-    // KASUS: voucher langsung (Epic+)
-    else if(chosen.tipe==='voucher'){
-      voucherNominal = chosen.nominal;
-      const v = giveVoucher(DB.currentUser, voucherNominal);
-      finalText = chosen.nama;
-      extra = `<div style="color:#ec7ca5;font-weight:800;font-size:16px">${rp(voucherNominal)}</div>
-               <div class="muted">Kode: ${v.kode}</div>`;
-    }
-    // KASUS: badge / title
-    else {
-      giveBadgeOrTitle(DB.currentUser, chosen);
-      finalText = chosen.nama;
-      extra = `<div class="muted">Badge tersimpan di profil 🌸</div>`;
-    }
-
-    DB.gachaHistory.unshift({
-      id:uid('gh'), studentId:DB.currentUser, prizeId:chosen.id,
-      prizeName:finalText, rarity:chosen.rarity, nominal:voucherNominal, timestamp:now()
-    });
-
-    save();
-    box.classList.remove('spinning');
-    icon.textContent = voucherNominal>0 ? '🎫' : (chosen.tipe==='title'?'📜':'🏅');
-    res.innerHTML=`<div class="reward-reveal">
-      <div class="rarity-${chosen.rarity}" style="font-size:14px;letter-spacing:.5px;margin-bottom:4px">${chosen.rarity.toUpperCase()}</div>
-      <div style="font-weight:800;font-size:15px;margin-bottom:6px">${finalText}</div>
-      ${extra}
-    </div>`;
-    burstSakura();
-    toast(voucherNominal>0 ? 'Voucher diperoleh! 🌸' : 'Badge diperoleh! 🌸');
-    renderAll();
-  }, 2200);
-}
-
-/* =========================================================
-   5. VOUCHER
-   ========================================================= */
-function giftVoucher(vid){
-  const v=DB.vouchers.find(x=>x.id===vid);
-  if(!v||v.status!=='aktif'){ toast('Voucher tidak valid'); return; }
-  if(v.transferCount>=1){ toast('Maksimal 1x transfer'); return; }
-  if(new Date(v.expiredAt)<=new Date()){ toast('Voucher sudah hangus'); return; }
-  const others=DB.students.filter(s=>s.role==='siswa'&&s.id!==v.studentId);
-  const target=prompt('Kirim ke ID siswa: '+others.map(o=>o.id).join(', '));
-  if(!target) return;
-  const t=DB.students.find(s=>s.id===target.trim().toUpperCase()&&s.role==='siswa');
-  if(!t){ toast('ID tujuan tidak valid'); return; }
-  const remain=new Date(v.expiredAt)-new Date();
-  const newRemain=Math.max(remain*0.7, 3600000); // decay 30%, minimal 1 jam
-  v.expiredAt=new Date(Date.now()+newRemain).toISOString();
-  const fromId=me().id;
-  v.studentId=t.id; v.transferCount++;
-  DB.voucherLogs.unshift({id:uid('vl'),voucherId:v.id,action:'transfer',fromId,toId:t.id,timestamp:now()});
-  save(); log(`Transfer ${v.id} ke ${t.id} (decay 30%)`);
-  toast(`Voucher dikirim ke ${t.nama}. Waktu dipotong 30%.`);
-  renderAll();
-}
-
-function redeemVoucher(code){
-  const v=DB.vouchers.find(x=>x.kode.toUpperCase()===code.trim().toUpperCase());
-  if(!v){ toast('Kode tidak ditemukan'); return; }
-  if(v.status!=='aktif'){ toast('Voucher tidak aktif'); return; }
-  if(new Date(v.expiredAt)<=new Date()){ v.status='hangus'; save(); toast('Voucher hangus'); renderAll(); return; }
-  v.status='terpakai';
-  DB.voucherUsage.unshift({id:uid('vu'),voucherId:v.id,usedBy:DB.currentUser,cashierId:'KASIR',timestamp:now()});
-  save(); log(`Kasir menukar voucher ${v.kode} (${rp(v.nominal)})`);
-  toast(`Voucher ${v.kode} berhasil ditukar`);
-  renderAll();
-}
-
-/* =========================================================
-   6. RENDER
-   ========================================================= */
-function renderAll(){ renderWho(); renderDashboard(); renderAbsensi(); renderGacha(); renderVoucher(); renderLog(); }
-
-function renderWho(){
-  const u=me();
-  document.getElementById('whoami').innerHTML = u
-    ? `<b>${u.nama}</b><br>${u.role} • ${u.kelas}`
-    : '-';
-  const sel=document.getElementById('userSwitch');
-  sel.innerHTML = DB.students.map(s=>`<option value="${s.id}" ${s.id===DB.currentUser?'selected':''}>${s.nama} (${s.role})</option>`).join('');
-}
-
-function renderDashboard(){
-  const u=me(); if(!u) return;
-  document.getElementById('greet').textContent = `Halo, ${u.nama.split(' ')[0]} 🌸`;
-  document.getElementById('greetSub').textContent = u.role==='siswa'
-    ? 'Semoga harimu menyenangkan. Jangan lupa absen!'
-    : `${u.role[0].toUpperCase()+u.role.slice(1)} • siap memverifikasi`;
-
-  const att=getAttToday(u.id);
-  let html='';
-  if(!att){
-    html=`<p class="muted">Belum absen hari ini. Yuk mulai 🌸</p>`;
-  } else {
-    const steps=[att.rfid,att.sekretaris,att.guru].map(v=>`<div class="fs ${v?'on':''}"></div>`).join('');
-    const vcls = att.validitas==='terverifikasi'?'b-ok':att.validitas==='ditolak'?'b-danger':'b-warn';
-    html=`<div class="row"><span>Waktu masuk</span><b>${new Date(att.jamMasuk).toLocaleTimeString('id-ID')}</b></div>
-      <div class="row"><span>Status waktu</span><span class="badge ${att.statusWaktu==='tepat'?'b-ok':'b-warn'}">${att.statusWaktu.toUpperCase()}</span></div>
-      <div class="row"><span>Validitas</span><span class="badge ${vcls}">${att.validitas.toUpperCase()}</span></div>
-      <div class="filter-steps">${steps}</div>
-      <p class="muted" style="margin-top:6px">RFID • Sekretaris • Guru</p>`;
-  }
-  document.getElementById('attStatus').innerHTML=html;
-
-  const streak=u.streak||0;
-  document.getElementById('streakNum').textContent=streak;
-  document.getElementById('streakInfo').textContent=`${streak%5}/5`;
-  document.getElementById('streakBar').style.width=((streak%5)/5*100)+'%';
-
-  const tiks=ticketAvailable().length;
-  document.getElementById('ticketCount').textContent=tiks;
-  document.getElementById('btnOpenGacha').disabled=tiks===0;
-
-  const myV=DB.vouchers.filter(v=>v.studentId===u.id&&v.status==='aktif'&&new Date(v.expiredAt)>new Date());
-  const rw=myV.filter(v=>v.sumber==='gacha').reduce((a,b)=>a+b.nominal,0);
-  const tp=myV.filter(v=>v.sumber==='topup').reduce((a,b)=>a+b.nominal,0);
-  document.getElementById('sumReward').textContent=rp(rw);
-  document.getElementById('sumTopup').textContent=rp(tp);
-}
-
-function renderAbsensi(){
-  const u=me(); if(!u) return;
-  const list=DB.attendance.filter(a=>a.tanggal===today());
-  document.getElementById('verifyList').innerHTML=list.length? list.map(a=>{
-    const s=DB.students.find(x=>x.id===a.studentId);
-    return `<div class="row">
-      <div><b>${s?.nama||a.studentId}</b><br><span class="muted">${a.statusWaktu} • ${a.validitas}</span></div>
-      <div class="flex">
-        <button class="btn btn-sm ${a.sekretaris?'btn-ok':'btn-soft'}" onclick="setVerifikasi('${a.id}','sekretaris',${!a.sekretaris})">${a.sekretaris?'✓':'Sek'}</button>
-        <button class="btn btn-sm ${a.guru?'btn-ok':'btn-soft'}" onclick="setVerifikasi('${a.id}','guru',${!a.guru})">${a.guru?'✓':'Guru'}</button>
-      </div></div>`;
-  }).join('') : '<p class="muted">Belum ada absensi hari ini.</p>';
-
-  const hist=DB.attendance.filter(a=>a.studentId===u.id).slice(-10).reverse();
-  document.getElementById('histAbsensi').innerHTML=hist.length? hist.map(a=>{
-    const vcls=a.validitas==='terverifikasi'?'b-ok':a.validitas==='ditolak'?'b-danger':'b-warn';
-    return `<div class="row"><div>${a.tanggal}<br><span class="muted">${a.statusWaktu}</span></div>
-      <span class="badge ${vcls}">${a.validitas}</span></div>`;
-  }).join('') : '<p class="muted">Belum ada riwayat.</p>';
-}
-
-function renderGacha(){
-  document.getElementById('btnSpin').disabled=ticketAvailable().length===0;
-  document.getElementById('poolList').innerHTML=DB.gachaPool.map(p=>{
-    const uang = p.tipe==='voucher' || p.tipe==='voucher_chance';
-    return `<div class="row">
-      <div><span class="rarity-${p.rarity}">${p.nama}</span><br>
-        <span class="muted">${p.rarity} • ${(p.probability*100).toFixed(1)}%${uang&&p.tipe==='voucher_chance'?` • chance ${(p.chance*100)}%`:''}</span></div>
-      <span class="badge ${p.stock>0?'b-blue':'b-danger'}">stok ${p.stock}</span>
+  const pool=getPool();
+  document.getElementById('poolList').innerHTML = pool.map(p=>{
+    const chanceTag = p.tipe==='voucher_chance' ? ` • ${(p.chance*100)}%` : '';
+    return `<div class="pool-row">
+      <div><span class="r-${p.rarity}" style="font-weight:800;">${p.badgeIcon||'🎁'} ${p.nama}</span>
+        <br><span style="color:var(--gray);font-size:11px;">${p.rarity} • ${(p.prob*100).toFixed(1)}%${chanceTag}</span></div>
+      <span class="status-badge ${p.stock>0?'bg-green':'bg-red'}">${p.stock>900?'∞':p.stock}</span>
     </div>`;
   }).join('');
 
-  document.getElementById('histGacha').innerHTML=DB.gachaHistory.filter(h=>h.studentId===DB.currentUser).slice(0,20).map(h=>`
-    <div class="row"><div><span class="rarity-${h.rarity}">${h.prizeName}</span>
-      ${h.nominal?`<br><span class="muted">${rp(h.nominal)}</span>`:''}
-      <br><span class="muted">${fmtTime(h.timestamp)}</span></div></div>
-  `).join('') || '<p class="muted">Belum ada riwayat gacha.</p>';
+  const hist=ACC.get('gacha_hist',[]);
+  document.getElementById('histGacha').innerHTML = hist.length ? hist.slice(0,20).map(h=>`
+    <div class="pool-row">
+      <div><span class="r-${h.rarity}" style="font-weight:800;">${h.prizeName}</span>
+        ${h.nominal?`<br><span style="font-size:11px;color:var(--gray);">${rp(h.nominal)}</span>`:''}
+      </div>
+      <span style="color:var(--gray);font-size:11px;">${fmtTime(h.timestamp)}</span>
+    </div>`).join('') : '<div style="color:var(--gray);font-size:13px;">Belum ada riwayat gacha.</div>';
 }
 
-function renderVoucher(){
-  const u=me(); if(!u) return;
-  const my=DB.vouchers.filter(v=>v.studentId===u.id);
-  document.getElementById('myVouchers').innerHTML=my.length? my.map(v=>{
+/* =====================================================================
+   BADGES + KOIN DUPLIKAT
+   ===================================================================== */
+function getBadgeKey(b){ return (b.nama||'')+'|'+(b.rarity||''); }
+
+/* Hitung berapa kali tiap badge key muncul, dan tandai duplikat */
+function analyzeBadges(list){
+  const counts={};
+  list.forEach(b=>{ const k=getBadgeKey(b); counts[k]=(counts[k]||0)+1; });
+  return list.map(b=>{
+    const k=getBadgeKey(b);
+    const total=counts[k];
+    // Duplikat: bukan yang paling awal/terlama (bukan serial terkecil untuk key itu)
+    const sameKey=list.filter(x=>getBadgeKey(x)===k);
+    const oldest=sameKey.reduce((a,b2)=>( (a.serial||0) < (b2.serial||0) ? a : b2 ));
+    const isDup = total>1 && b.id !== oldest.id;
+    return { ...b, _isDup:isDup, _dupCount: total };
+  });
+}
+
+function renderBadgesPage(){
+  const raw=ACC.get('badges',[]);
+  const list=analyzeBadges(raw);
+  const eq=ACC.get('equipped',null);
+  const coins=ACC.get('coins',0);
+
+  // update dompet koin
+  const coinValEl=document.getElementById('badgeCoinVal');
+  if(coinValEl) coinValEl.textContent=coins;
+  const btnRedeem=document.getElementById('btnRedeemCoin');
+  if(btnRedeem){
+    btnRedeem.disabled = coins < KOIN_PER_VOUCHER;
+    btnRedeem.textContent = coins>=KOIN_PER_VOUCHER ? 'Tukar 1.000 → Voucher Rp1.000' : `Butuh ${KOIN_PER_VOUCHER-coins} koin lagi`;
+  }
+
+  // ringkasan duplikat
+  const dups=list.filter(b=>b._isDup);
+  const dupSummary=document.getElementById('dupSummary');
+  if(dupSummary){
+    if(dups.length){
+      dupSummary.style.display='flex';
+      document.getElementById('dupCount').textContent=dups.length;
+      const pot=dups.reduce((a,b)=>a+(COIN_VALUE[b.rarity]||0),0);
+      document.getElementById('dupCoinPotential').textContent=pot;
+    } else {
+      dupSummary.style.display='none';
+    }
+  }
+
+  const c=document.getElementById('badgeCollection');
+  if(!list.length){
+    c.innerHTML='<div style="text-align:center;color:var(--gray);padding:30px 0;">Belum ada badge. Rajin ikut gacha Sakura ya! 🌸</div>';
+    return;
+  }
+  c.innerHTML=list.map(b=>{
+    const equipped = eq===b.id;
+    const isDup = b._isDup;
+    const coinVal = COIN_VALUE[b.rarity]||0;
+    return `<div class="badge-card ${equipped?'equipped':''} ${isDup?'duplicate':''}" onclick="openBadgeDetail('${b.id}')">
+      <div class="b-icon">${b.icon}</div>
+      <div class="b-info">
+        <div class="b-name r-${b.rarity}">${b.nama}${isDup?' <span style="font-size:10px;color:#b8860b;font-weight:800;">(DUP)</span>':''}</div>
+        <div class="b-serial">${b.serialCode}${isDup?' • +'+coinVal+' 🪙':''}</div>
+      </div>
+      <div class="b-actions">
+        ${isDup
+          ? `<button class="b-dup" onclick="event.stopPropagation();tukarDuplikat('${b.id}')">🪙 +${coinVal}</button>`
+          : `<button class="b-equip ${equipped?'on':''}" onclick="event.stopPropagation();equipBadge('${b.id}')">${equipped?'✓ Dipakai':'Pakai'}</button>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* Tukar duplikat jadi koin */
+function tukarDuplikat(badgeId){
+  const raw=ACC.get('badges',[]);
+  const analyzed=analyzeBadges(raw);
+  const target=analyzed.find(b=>b.id===badgeId);
+  if(!target || !target._isDup){ showToast('Badge ini bukan duplikat','error'); return; }
+  const coinVal = COIN_VALUE[target.rarity]||0;
+  if(coinVal<=0){ showToast('Rarity ini tidak bisa ditukar','error'); return; }
+
+  // Hapus badge duplikat dari list
+  const filtered = raw.filter(b=>b.id!==badgeId);
+  ACC.set('badges', filtered);
+
+  // Tambah koin
+  const coins = ACC.get('coins',0)+coinVal;
+  ACC.set('coins', coins);
+
+  showToast(`+${coinVal} koin 🪙 dari ${target.nama}`);
+
+  // refresh
+  renderBadgesPage();
+  renderHome();
+  renderProfil();
+}
+
+/* Tukar 1000 koin → voucher Rp1.000 */
+function tukarKoinKeVoucher(){
+  const coins=ACC.get('coins',0);
+  if(coins<KOIN_PER_VOUCHER){ showToast(`Koin kurang. Butuh ${KOIN_PER_VOUCHER} koin`,'error'); return; }
+  const sisa=coins-KOIN_PER_VOUCHER;
+  ACC.set('coins', sisa);
+  const v=createVoucher(1000,'gacha');
+  showToast(`🎫 Voucher ${rp(1000)} diperoleh! Kode: ${v.kode}`);
+  renderBadgesPage();
+  renderHome();
+  renderProfil();
+  renderVoucherPage();
+}
+
+function equipBadge(badgeId){
+  const list=ACC.get('badges',[]);
+  const b=list.find(x=>x.id===badgeId);
+  if(!b) return;
+  // Cegah equip badge duplikat? Boleh saja, tidak masalah.
+  ACC.set('equipped', badgeId);
+  showToast(`Badge "${b.nama}" dipakai di profil!`);
+  renderBadgesPage();
+  renderProfil();
+  renderHome();
+}
+
+function openBadgeDetail(badgeId){
+  const raw=ACC.get('badges',[]);
+  const list=analyzeBadges(raw);
+  const b=list.find(x=>x.id===badgeId);
+  if(!b) return;
+  const eq=ACC.get('equipped',null);
+  const coinVal = COIN_VALUE[b.rarity]||0;
+  document.getElementById('badgeDetailBox').innerHTML=`
+    <div class="bdb-icon">${b.icon}</div>
+    <div class="bdb-name r-${b.rarity}">${b.nama}${b._isDup?' <span style="color:#b8860b;font-size:12px;">(DUPLIKAT)</span>':''}</div>
+    <div class="bdb-rarity r-${b.rarity}">${b.rarity.toUpperCase()}</div>
+    <div class="bdb-serial">${b.serialCode}</div>
+    <div style="margin-top:14px;font-size:12px;color:var(--gray);">Diperoleh ${fmtTime(b.obtainedAt)}</div>
+    <div style="margin-top:14px;font-size:12px;color:var(--gray);">Total pemilik ${b.rarity} saat ini: ${ACC.get('serial',{})[b.rarity]||0}</div>
+    <div style="margin-top:14px;font-size:12px;color:#8a6d1a;background:#fff7e0;padding:8px 12px;border-radius:10px;border:1px dashed #f4d58d;">
+      Pecahan koin: <b>${coinVal} 🪙</b>
+    </div>
+    ${b._isDup
+      ? `<button class="btn-action gold" onclick="tukarDuplikat('${b.id}');closeModal();" style="margin-top:14px;">🪙 Tukar Jadi ${coinVal} Koin</button>`
+      : `<button class="btn-action ${eq===b.id?'':'pink'}" onclick="equipBadge('${b.id}');closeModal();" style="margin-top:14px;">${eq===b.id?'✓ Sudah Dipakai':'Pakai di Profil'}</button>`
+    }
+  `;
+  openModal('badgeDetail');
+}
+
+/* =====================================================================
+   VOUCHER
+   ===================================================================== */
+function renderVoucherPage(){
+  const vs=ACC.get('vouchers',[]);
+  const eqActive=vs.filter(v=>v.status==='aktif'&&new Date(v.expiredAt)>new Date());
+  const sumReward=eqActive.filter(v=>v.sumber==='gacha').reduce((a,b)=>a+b.nominal,0);
+  const sumTopup=eqActive.filter(v=>v.sumber==='topup').reduce((a,b)=>a+b.nominal,0);
+  document.getElementById('sumReward').textContent=rp(sumReward);
+  document.getElementById('sumTopup').textContent=rp(sumTopup);
+
+  document.getElementById('myVouchers').innerHTML = vs.length ? vs.map(v=>{
     const exp=new Date(v.expiredAt)<=new Date();
     const cls=(v.status!=='aktif'||exp)?'expired':'';
     return `<div class="voucher ${cls}">
-      <div class="meta">
-        <div class="flex" style="justify-content:space-between;align-items:flex-start">
-          <div class="nominal">${rp(v.nominal)}</div>
-          <span class="badge ${v.status==='aktif'&&!exp?'b-ok':'b-danger'}">${exp?'HANGUS':v.status.toUpperCase()}</span>
-        </div>
-        <div class="kode">${v.kode}</div>
-        <div class="muted" style="margin-top:6px">Sumber: ${v.sumber} • transfer: ${v.transferCount}/1</div>
-        <div class="muted">⏳ ${fmtCountdown(v.expiredAt)} • exp ${fmtTime(v.expiredAt)}</div>
-        ${v.status==='aktif'&&!exp?`
-          <div class="flex" style="margin-top:10px">
-            <button class="btn btn-sm btn-ghost" onclick="giftVoucher('${v.id}')" ${v.transferCount>=1?'disabled':''}>🎁 Gift ke Teman</button>
-          </div>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1;">
+        <div class="nominal">${rp(v.nominal)}</div>
+        <span class="status-badge ${v.status==='aktif'&&!exp?'bg-green':'bg-red'}">${exp?'HANGUS':v.status.toUpperCase()}</span>
       </div>
+      <div class="kode">${v.kode}</div>
+      <div style="font-size:11px;color:var(--gray);margin-top:6px;">Sumber: ${v.sumber} • transfer: ${v.transferCount}/1</div>
+      <div style="font-size:11px;color:var(--gray);">⏳ ${fmtCount(v.expiredAt)} • exp ${fmtTime(v.expiredAt)}</div>
+      ${v.status==='aktif'&&!exp?`<button class="btn-small" style="margin-top:10px;" onclick="giftVoucher('${v.id}')" ${v.transferCount>=1?'disabled':''}>🎁 Gift ke Teman</button>`:''}
     </div>`;
-  }).join('') : '<p class="muted">Belum ada voucher. Teruslah hadir tepat waktu 🌸</p>';
+  }).join('') : '<div style="color:var(--gray);font-size:13px;padding:12px 0;">Belum ada voucher. Teruslah hadir tepat waktu 🌸</div>';
 
-  document.getElementById('logTransfer').innerHTML=DB.voucherLogs.slice(0,15).map(l=>`
-    <div class="row"><div>${l.action}<br><span class="muted">${l.fromId||'-'} → ${l.toId||'-'}</span></div>
-    <span class="muted">${fmtTime(l.timestamp)}</span></div>`).join('') || '<p class="muted">Belum ada log.</p>';
+  const logs=ACC.get('vlogs',[]);
+  document.getElementById('logTransfer').innerHTML = logs.length ? logs.slice(0,15).map(l=>`
+    <div class="pool-row"><div>${l.action}<br><span style="color:var(--gray);font-size:11px;">${l.from||'-'} → ${l.to||'-'}</span></div>
+    <span style="color:var(--gray);font-size:11px;">${fmtTime(l.timestamp)}</span></div>`).join('') : '<div style="color:var(--gray);font-size:13px;">Belum ada log.</div>';
 
-  document.getElementById('logUsage').innerHTML=DB.voucherUsage.slice(0,15).map(l=>{
-    const v=DB.vouchers.find(x=>x.id===l.voucherId);
-    return `<div class="row"><div>${v?.kode||'?'} • ${rp(v?.nominal||0)}<br><span class="muted">oleh ${l.usedBy}</span></div>
-      <span class="muted">${fmtTime(l.timestamp)}</span></div>`;
-  }).join('') || '<p class="muted">Belum ada penukaran.</p>';
+  const usage=ACC.get('vusage',[]);
+  document.getElementById('logUsage').innerHTML = usage.length ? usage.slice(0,15).map(l=>{
+    const v=vs.find(x=>x.id===l.voucherId);
+    return `<div class="pool-row"><div>${v?.kode||'?'} • ${rp(v?.nominal||0)}<br><span style="color:var(--gray);font-size:11px;">oleh ${l.usedBy}</span></div>
+      <span style="color:var(--gray);font-size:11px;">${fmtTime(l.timestamp)}</span></div>`;
+  }).join('') : '<div style="color:var(--gray);font-size:13px;">Belum ada penukaran.</div>';
 }
 
-function renderLog(){
-  document.getElementById('sysLog').innerHTML=DB.sysLogs.slice(0,50).map(l=>`
-    <div class="row"><span style="flex:1">${l.msg}</span><span class="muted">${fmtTime(l.timestamp)}</span></div>`).join('');
+function giftVoucher(vid){
+  const vs=ACC.get('vouchers',[]);
+  const v=vs.find(x=>x.id===vid);
+  if(!v||v.status!=='aktif'){ showToast('Voucher tidak valid','error'); return; }
+  if(v.transferCount>=1){ showToast('Maksimal 1x transfer','error'); return; }
+  if(new Date(v.expiredAt)<=new Date()){ showToast('Voucher sudah hangus','error'); return; }
+  const target=prompt('Kirim ke nama teman (contoh: BUDI_SANTOSO):');
+  if(!target) return;
+  const remain=new Date(v.expiredAt)-new Date();
+  const newRemain=Math.max(remain*0.7, 3600000);
+  v.expiredAt=new Date(Date.now()+newRemain).toISOString();
+  v.transferCount++;
+  v.studentId=target;
+  ACC.set('vouchers', vs);
+  const logs=ACC.get('vlogs',[]);
+  logs.unshift({id:uid('vl'), voucherId:v.id, action:'transfer', from:STUDENT_ID, to:target, timestamp:nowISO()});
+  ACC.set('vlogs', logs);
+  showToast(`Voucher dikirim ke ${target}. Waktu dipotong 30%.`);
+  renderVoucherPage();
 }
 
-/* =========================================================
-   7. EVENTS
-   ========================================================= */
-document.querySelectorAll('nav button').forEach(b=>{
-  b.onclick=()=>{
-    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');
-    document.getElementById('tab-'+b.dataset.tab).classList.add('active');
-  };
-});
-document.getElementById('btnAbsenMandiri').onclick=doAbsenMandiri;
-document.getElementById('btnRfid').onclick=()=>doRfid(document.getElementById('rfidInput').value);
-document.getElementById('btnOpenGacha').onclick=()=>document.querySelector('nav button[data-tab="gacha"]').click();
-document.getElementById('btnSpin').onclick=spinGacha;
-document.getElementById('btnRedeem').onclick=()=>redeemVoucher(document.getElementById('redeemCode').value);
-document.getElementById('userSwitch').onchange=e=>{DB.currentUser=e.target.value;save();renderAll();};
-document.getElementById('btnReset').onclick=()=>{
-  if(confirm('Reset semua data demo?')){ localStorage.removeItem(KEY); DB=load(); renderAll(); toast('Data direset 🌸'); }
-};
+function redeemVoucher(code){
+  if(!code){ showToast('Masukkan kode','error'); return; }
+  const vs=ACC.get('vouchers',[]);
+  const v=vs.find(x=>x.kode.toUpperCase()===code.trim().toUpperCase());
+  if(!v){ showToast('Kode tidak ditemukan','error'); return; }
+  if(v.status!=='aktif'){ showToast('Voucher tidak aktif','error'); return; }
+  if(new Date(v.expiredAt)<=new Date()){ v.status='hangus'; ACC.set('vouchers', vs); showToast('Voucher hangus','error'); renderVoucherPage(); return; }
+  v.status='terpakai';
+  ACC.set('vouchers', vs);
+  const usage=ACC.get('vusage',[]);
+  usage.unshift({id:uid('vu'), voucherId:v.id, usedBy:STUDENT_ID, cashierId:'KASIR', timestamp:nowISO()});
+  ACC.set('vusage', usage);
+  showToast(`Voucher ${v.kode} berhasil ditukar!`);
+  document.getElementById('redeemCode').value='';
+  renderVoucherPage();
+}
 
-setInterval(renderVoucher, 60000);
-renderAll();
+/* =====================================================================
+   PROFIL & HOME
+   ===================================================================== */
+function renderProfil(){
+  const eq=ACC.get('equipped',null);
+  const list=ACC.get('badges',[]);
+  const b=list.find(x=>x.id===eq);
+  const pEq=document.getElementById('profileEquippedBadge');
+  if(b){
+    pEq.innerHTML=`<span class="equipped-badge-chip"><span style="font-size:14px;">${b.icon}</span> ${b.nama} <span style="color:var(--gray);font-size:10px;">${b.serialCode}</span></span>`;
+  } else {
+    pEq.innerHTML='';
+  }
+  document.getElementById('statBadge').textContent=list.length;
+  document.getElementById('statTicket').textContent=ACC.get('tickets',[]).filter(t=>t.status==='available').length;
+  document.getElementById('statKehadiran').textContent='98%';
+  const coins=ACC.get('coins',0);
+  const statCoinEl=document.getElementById('statCoin');
+  if(statCoinEl) statCoinEl.textContent=coins;
+  const pCoin=document.getElementById('profileCoinVal');
+  if(pCoin) pCoin.textContent=coins;
+}
+
+function renderHome(){
+  const eq=ACC.get('equipped',null);
+  const list=ACC.get('badges',[]);
+  const b=list.find(x=>x.id===eq);
+  const hEq=document.getElementById('homeEquippedBadge');
+  if(b){
+    hEq.style.display='';
+    hEq.innerHTML=`<span class="equipped-badge-chip"><span style="font-size:13px;">${b.icon}</span> ${b.nama} <span style="color:var(--gray);font-size:10px;">${b.serialCode}</span></span>`;
+  } else {
+    hEq.style.display='none';
+  }
+  const av=document.getElementById('homeAvatar');
+  if(b) av.classList.add('equipped'); else av.classList.remove('equipped');
+
+  const homeSample = document.getElementById('homeSampleBtn');
+  if(homeSample) homeSample.style.display = isSampleAccount() ? 'flex' : 'none';
+
+  const hCoin=document.getElementById('homeCoinVal');
+  if(hCoin) hCoin.textContent=ACC.get('coins',0);
+}
+
+/* ---------- MENU BADGE ---------- */
+function updateMenuBadge(){
+  const t=ACC.get('tickets',[]).filter(x=>x.status==='available').length;
+  const mb=document.getElementById('homeTicketBadge');
+  if(t>0){ mb.style.display='flex'; mb.textContent=t; }
+  else{ mb.style.display='none'; }
+}
+
+/* ---------- INITIAL CALLS ---------- */
+(function initUI(){
+  const acc = DEMO_ACCOUNTS.find(a=>a.id===STUDENT_ID) || DEMO_ACCOUNTS[0];
+  document.getElementById('homeNama').innerText = acc.nama;
+  document.getElementById('profileNama').innerText = acc.nama;
+  document.getElementById('homeKelas').innerText = `Kelas : ${acc.kelas}`;
+  document.getElementById('profileKelas').innerText = `Kelas ${acc.kelas}`;
+  document.getElementById('roleSwitchText').innerText = userRole==='siswa' ? "Simulasi: Ganti ke Akun Guru" : "Simulasi: Ganti ke Akun Siswa";
+  renderHome();
+  renderProfil();
+  renderAccountSwitcher();
+  updateMenuBadge();
+  renderStreakUI();
+})();
 </script>
 </body>
 </html>
