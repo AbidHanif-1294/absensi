@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1"/>
+<title>🌸 Sakura Absensi + E-Cafe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fff5f7; --bg2:#ffe4ec; --bg3:#fde2e4;
+    --card:#ffffffd9; --line:#f8c8d8;
+    --txt:#4a3541; --muted:#a78a98;
+    --primary:#f48fb1; --primary-2:#ec7ca5;
+    --ok:#8fbc8f; --warn:#f0b775; --danger:#e57373;
+    --gold:#f4b860; --purple:#b39ddb;
+    --shadow:0 8px 30px -12px #f48fb166;
+    --radius:20px;
+    --font: 'M PLUS Rounded 1c','Zen Maru Gothic', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:var(--font)}
+  html,body{height:100%}
+  body{
+    color:var(--txt);min-height:100vh;padding-bottom:90px;
+    background:
+      radial-gradient(circle at 10% 0%, #fff0f5 0%, transparent 50%),
+      radial-gradient(circle at 90% 100%, #ffe0eb 0%, transparent 55%),
+      linear-gradient(160deg,var(--bg1),var(--bg2) 60%,var(--bg3));
+    overflow-x:hidden;
+  }
+  /* ====== Sakura Petals ====== */
+  #sakura{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .petal{
+    position:absolute;top:-40px;width:14px;height:14px;
+    background:radial-gradient(circle at 30% 30%,#ffd1dc,#f48fb1);
+    border-radius:60% 40% 55% 45% / 55% 55% 45% 45%;
+    opacity:.8;filter:blur(.2px);
+    animation:fall linear infinite;
+    box-shadow:inset 0 0 6px #ffb7c9;
+  }
+  .petal::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(120deg,transparent 40%,#ffffff88 50%,transparent 60%);
+    border-radius:inherit;
+  }
+  @keyframes fall{
+    0%{transform:translateY(-20vh) translateX(0) rotate(0deg);}
+    50%{transform:translateY(45vh) translateX(40px) rotate(180deg);}
+    100%{transform:translateY(120vh) translateX(-30px) rotate(360deg);}
+  }
+  /* ====== Layout ====== */
+  header{
+    padding:18px 20px 14px;position:sticky;top:0;z-index:10;
+    background:linear-gradient(180deg,#fff5f7f2,#fff5f7cc);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  header h1{
+    font-family:'Zen Maru Gothic',sans-serif;
+    font-size:17px;font-weight:900;letter-spacing:.3px;
+    background:linear-gradient(90deg,#ec7ca5,#b39ddb);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    display:flex;align-items:center;gap:6px;
+  }
+  header .who{font-size:11px;color:var(--muted);text-align:right;line-height:1.4}
+  header .who b{color:var(--txt);font-size:12px;font-weight:700}
+
+  main{padding:18px 16px;max-width:660px;margin:auto;position:relative;z-index:1}
+
+  .card{
+    background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid #ffd9e4;border-radius:var(--radius);
+    padding:18px;margin-bottom:14px;box-shadow:var(--shadow);
+    animation:fadeUp .4s ease both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card h2{
+    font-size:13px;color:var(--primary-2);margin-bottom:12px;
+    display:flex;justify-content:space-between;align-items:center;
+    letter-spacing:.4px;text-transform:uppercase;font-weight:800;
+  }
+  .card h2::before{content:'❀ ';color:var(--primary);margin-right:2px}
+
+  .row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 0;border-bottom:1px dashed #ffd9e4;font-size:13px;gap:8px;
+  }
+  .row:last-child{border-bottom:0}
+
+  .badge{
+    font-size:11px;padding:3px 10px;border-radius:99px;font-weight:700;
+    letter-spacing:.3px;
+  }
+  .b-ok{background:#e3f4e6;color:#4f8a5b}
+  .b-warn{background:#fff0d9;color:#b97916}
+  .b-danger{background:#ffe0e0;color:#c65a5a}
+  .b-blue{background:#e3eef9;color:#4a7fb5}
+  .b-purple{background:#f0e8f9;color:#8b6fc9}
+  .b-gold{background:#fff3d9;color:#b8860b}
+  .b-pink{background:#ffe0eb;color:#d95b8c}
+
+  .btn{
+    background:linear-gradient(135deg,var(--primary),var(--primary-2));
+    color:#fff;border:0;padding:12px 18px;border-radius:14px;
+    font-weight:800;cursor:pointer;font-size:13px;letter-spacing:.3px;
+    transition:.2s;box-shadow:0 6px 18px -8px var(--primary-2);
+    font-family:var(--font);
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px -8px var(--primary-2)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
+  .btn-sm{padding:8px 12px;font-size:12px;border-radius:10px}
+  .btn-ghost{background:#fff;color:var(--primary-2);border:1.5px solid #ffd0e0;box-shadow:none}
+  .btn-ghost:hover{background:#fff0f5}
+  .btn-danger{background:linear-gradient(135deg,#ef9a9a,#e57373);color:#fff}
+  .btn-ok{background:linear-gradient(135deg,#a5d6a7,#8fbc8f);color:#fff}
+  .btn-soft{background:#fff0f5;color:var(--primary-2);box-shadow:none}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  select,input{
+    background:#fff;border:1.5px solid #ffd9e4;color:var(--txt);
+    padding:10px 12px;border-radius:12px;font-size:13px;width:100%;
+    font-family:var(--font);transition:.2s;
+  }
+  select:focus,input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px #ffe4ec}
+
+  .muted{color:var(--muted);font-size:12px;line-height:1.5}
+  .flex{display:flex;gap:8px;align-items:center}
+  .wrap{flex-wrap:wrap}
+
+  /* ====== Voucher Card ====== */
+  .voucher{
+    border-radius:16px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden;
+    background:
+      radial-gradient(circle at 100% 0%, #fff0f6 0%, transparent 40%),
+      linear-gradient(135deg,#ffffff,#fff5f8);
+    border:1.5px dashed #ffc9d9;
+    box-shadow:0 4px 14px -8px #f48fb166;
+  }
+  .voucher::before{
+    content:'✿';position:absolute;right:-8px;top:-12px;font-size:70px;
+    color:#ffe4ec;opacity:.6;transform:rotate(15deg);
+  }
+  .voucher.expired{opacity:.55;filter:grayscale(.5)}
+  .voucher .nominal{
+    font-family:'Zen Maru Gothic',sans-serif;
+    font-size:22px;font-weight:900;
+    background:linear-gradient(90deg,#f4b860,#ec7ca5);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .voucher .kode{
+    font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);
+    letter-spacing:1px;margin-top:2px;
+  }
+  .voucher .meta{position:relative;z-index:1}
+
+  /* ====== Gacha Box ====== */
+  .gacha-box{
+    text-align:center;padding:28px 20px;border-radius:22px;position:relative;overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 20%,#fff 0%,#ffe4ec 45%,#ffd1dc 100%);
+    border:1.5px solid #ffc9d9;
+    box-shadow:inset 0 0 40px #ffd9e4, 0 10px 30px -12px #f48fb188;
+  }
+  .gacha-box::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 120%,#ffffff88,transparent 60%);
+    pointer-events:none;
+  }
+  .gacha-box .box-icon{
+    font-size:72px;transition:transform .2s;filter:drop-shadow(0 6px 12px #f48fb188);
+    position:relative;z-index:1;
+  }
+  .gacha-box.spinning .box-icon{animation:shake .4s infinite;display:inline-block}
+  @keyframes shake{
+    0%,100%{transform:rotate(-10deg) scale(1)}
+    50%{transform:rotate(10deg) scale(1.12)}
+  }
+  .reward-reveal{animation:pop .55s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes pop{
+    0%{transform:scale(.2);opacity:0}
+    70%{transform:scale(1.12)}
+    100%{transform:scale(1);opacity:1}
+  }
+  .rarity-Common{color:#8894a6;font-weight:800}
+  .rarity-Uncommon{color:#4caf7d;font-weight:800}
+  .rarity-Rare{color:#4a7fb5;font-weight:800}
+  .rarity-Epic{color:#8b6fc9;font-weight:800;text-shadow:0 0 14px #b39ddb66}
+  .rarity-Legendary{
+    background:linear-gradient(90deg,#f4b860,#ec7ca5,#b39ddb);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    font-weight:900;
+  }
+  .rarity-Mythic{
+    background:linear-gradient(90deg,#ec7ca5,#b39ddb,#f4b860,#ec7ca5);
+    background-size:200% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    font-weight:900;animation:shimmer 2s linear infinite;
+  }
+  @keyframes shimmer{0%{background-position:0 0}100%{background-position:200% 0}}
+
+  .progress{height:8px;background:#ffe4ec;border-radius:99px;overflow:hidden;margin-top:8px}
+  .progress>div{
+    height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#f48fb1,#b39ddb);
+    transition:width .5s;
+  }
+
+  .tab{display:none}
+  .tab.active{display:block}
+
+  .filter-steps{display:flex;gap:6px;margin-top:10px}
+  .fs{flex:1;height:7px;border-radius:99px;background:#ffe4ec;transition:.3s}
+  .fs.on{background:linear-gradient(90deg,#f48fb1,#b39ddb)}
+
+  h3{font-size:12px;margin:14px 0 6px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;font-weight:700}
+
+  /* ====== Bottom Nav ====== */
+  nav{
+    position:fixed;bottom:0;left:0;right:0;z-index:20;
+    background:#fffbfdf2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:8px 6px 10px;
+    box-shadow:0 -6px 24px -12px #f48fb166;
+  }
+  nav button{
+    background:none;border:0;color:var(--muted);font-size:10px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    cursor:pointer;padding:6px 12px;border-radius:14px;font-family:var(--font);
+    font-weight:700;letter-spacing:.3px;transition:.2s;
+  }
+  nav button .ic{font-size:20px;transition:.2s}
+  nav button.active{color:var(--primary-2);background:#fff0f5}
+  nav button.active .ic{transform:scale(1.1)}
+
+  /* ====== Toast ====== */
+  .toast{
+    position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(10px);
+    background:#fffbfd;border:1.5px solid #ffc9d9;color:var(--txt);
+    padding:12px 20px;border-radius:16px;font-size:13px;font-weight:700;
+    z-index:99;opacity:0;transition:.3s;pointer-events:none;max-width:90%;
+    box-shadow:0 12px 32px -10px #f48fb199;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Confetti sakura for reward */
+  .spark{
+    position:fixed;pointer-events:none;z-index:98;font-size:18px;
+    animation:sparkfly 1.2s ease-out forwards;
+  }
+  @keyframes sparkfly{
+    0%{transform:translate(0,0) scale(1);opacity:1}
+    100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}
+  }
+
+  /* Hero banner */
+  .hero{
+    border-radius:var(--radius);padding:22px 20px;margin-bottom:14px;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#fff0f5,#ffe4ec);
+    border:1px solid #ffd9e4;
+  }
+  .hero::before{
+    content:'🌸';position:absolute;right:14px;top:10px;font-size:64px;opacity:.25;
+    animation:sway 4s ease-in-out infinite;
+  }
+  .hero::after{
+    content:'🌸';position:absolute;left:12px;bottom:8px;font-size:40px;opacity:.18;
+    animation:sway 5s ease-in-out infinite reverse;
+  }
+  @keyframes sway{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-4px)}}
+  .hero h3{font-family:'Zen Maru Gothic',sans-serif;font-size:16px;color:var(--txt);letter-spacing:.3px;text-transform:none;margin:0 0 4px}
+  .hero p{color:var(--muted);font-size:12px}
+
+  .streak-big{
+    font-family:'Zen Maru Gothic',sans-serif;font-size:38px;font-weight:900;line-height:1;
+    background:linear-gradient(90deg,#ec7ca5,#b39ddb);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+</style>
+</head>
+<body>
+
+<div id="sakura"></div>
+
+<header>
+  <h1>🌸 Sakura Absensi</h1>
+  <div class="who" id="whoami"></div>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="tab active">
+    <div class="hero">
+      <h3 id="greet">Selamat datang 🌸</h3>
+      <p id="greetSub">Semoga harimu menyenangkan.</p>
+    </div>
+
+    <div class="card">
+      <h2>Status Absensi Hari Ini</h2>
+      <div id="attStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2>Streak Tepat Waktu</h2>
+      <div class="flex" style="justify-content:space-between;align-items:flex-end">
+        <div>
+          <div class="streak-big" id="streakNum">0</div>
+          <div class="muted">hari berturut-turut</div>
+        </div>
+        <span class="badge b-pink" id="streakInfo">0/5</span>
+      </div>
+      <div class="progress"><div id="streakBar" style="width:0%"></div></div>
+      <div class="muted" style="margin-top:8px">1 tiket gacha tiap kelipatan 5 hari terverifikasi sah.</div>
+    </div>
+
+    <div class="card">
+      <h2>Tiket Gacha <span class="badge b-gold" id="ticketCount">0</span></h2>
+      <button class="btn" id="btnOpenGacha" style="width:100%">🎁 Buka Tiket Gacha</button>
+    </div>
+
+    <div class="card">
+      <h2>Ringkasan Voucher</h2>
+      <div class="row"><span>Reward / Gacha</span><b id="sumReward">Rp0</b></div>
+      <div class="row"><span>Top-up Reguler</span><b id="sumTopup">Rp0</b></div>
+    </div>
+  </section>
+
+  <!-- ABSENSI -->
+  <section id="tab-absensi" class="tab">
+    <div class="card">
+      <h2>Absen Mandiri (Filter 1)</h2>
+      <p class="muted" style="margin-bottom:10px">Tekan tombol saat tiba di sekolah.</p>
+      <button class="btn" id="btnAbsenMandiri" style="width:100%">✅ Absen Sekarang</button>
+    </div>
+    <div class="card">
+      <h2>Anjungan RFID (Filter 2)</h2>
+      <div class="flex">
+        <input id="rfidInput" placeholder="Scan / ketik ID kartu siswa"/>
+        <button class="btn btn-sm" id="btnRfid">Tap</button>
+      </div>
+      <p class="muted" style="margin-top:8px">Simulasi: ketik ID siswa (mis. S01), lalu Tap.</p>
+    </div>
+    <div class="card">
+      <h2>Verifikasi Berjenjang</h2>
+      <div id="verifyList"></div>
+    </div>
+    <div class="card">
+      <h2>Riwayat Absensi Saya</h2>
+      <div id="histAbsensi"></div>
+    </div>
+  </section>
+
+  <!-- GACHA -->
+  <section id="tab-gacha" class="tab">
+    <div class="card gacha-box" id="gachaBox">
+      <div class="box-icon" id="gachaIcon">🎁</div>
+      <p style="margin:14px 0 6px;font-weight:800;font-size:15px" id="gachaLabel">Kotak Gacha Sakura</p>
+      <p class="muted" id="gachaSub">Buka tiket untuk mendapatkan hadiah 🌸</p>
+      <div id="gachaResult" style="margin-top:14px"></div>
+      <button class="btn" id="btnSpin" style="margin-top:16px;width:100%">✨ Putar Sekarang</button>
+    </div>
+    <div class="card">
+      <h2>Pool Hadiah & Stok</h2>
+      <p class="muted" style="margin-bottom:10px">💡 Uang hanya dari <b>Epic ke atas</b>. Rare = kesempatan.</p>
+      <div id="poolList"></div>
+    </div>
+    <div class="card">
+      <h2>Riwayat Gacha</h2>
+      <div id="histGacha"></div>
+    </div>
+  </section>
+
+  <!-- VOUCHER -->
+  <section id="tab-voucher" class="tab">
+    <div class="card">
+      <h2>Voucher Saya</h2>
+      <div id="myVouchers"></div>
+    </div>
+    <div class="card">
+      <h2>Log Transfer</h2>
+      <div id="logTransfer"></div>
+    </div>
+    <div class="card">
+      <h2>Simulasi Kasir E-Cafe</h2>
+      <div class="flex">
+        <input id="redeemCode" placeholder="Kode voucher"/>
+        <button class="btn btn-sm btn-ok" id="btnRedeem">Tukar</button>
+      </div>
+      <div id="logUsage" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section id="tab-log" class="tab">
+    <div class="card">
+      <h2>Ganti Pengguna (Demo)</h2>
+      <select id="userSwitch"></select>
+      <p class="muted" style="margin-top:6px">Beralih peran untuk menguji alur.</p>
+    </div>
+    <div class="card">
+      <h2>Log Sistem</h2>
+      <div id="sysLog"></div>
+    </div>
+    <div class="card">
+      <h2>Reset Data Demo</h2>
+      <button class="btn btn-danger" id="btnReset" style="width:100%">Reset Semua Data</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="dashboard" class="active"><span class="ic">🏠</span>Beranda</button>
+  <button data-tab="absensi"><span class="ic">📋</span>Absensi</button>
+  <button data-tab="gacha"><span class="ic">🎁</span>Gacha</button>
+  <button data-tab="voucher"><span class="ic">🎫</span>Voucher</button>
+  <button data-tab="log"><span class="ic">⚙️</span>Log</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   0. SAKURA PETALS
+   ========================================================= */
+(function spawnPetals(){
+  const wrap = document.getElementById('sakura');
+  const N = 22;
+  for(let i=0;i<N;i++){
+    const p = document.createElement('div');
+    p.className='petal';
+    const size = 8+Math.random()*12;
+    p.style.width = p.style.height = size+'px';
+    p.style.left = Math.random()*100+'%';
+    p.style.animationDuration = (10+Math.random()*10)+'s';
+    p.style.animationDelay = (-Math.random()*15)+'s';
+    p.style.opacity = 0.45+Math.random()*0.4;
+    wrap.appendChild(p);
+  }
+})();
+
+/* =========================================================
+   1. CONSTANTS & SEED
+   ========================================================= */
+const KEY='absensi_ecafe_sakura_v2';
+const today=()=>new Date().toISOString().slice(0,10);
+const now=()=>new Date().toISOString();
+const uid=(p='id')=>p+'_'+Math.random().toString(36).slice(2,9);
+const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const fmtTime=iso=>new Date(iso).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
+const fmtCountdown=iso=>{
+  const ms=new Date(iso)-new Date();
+  if(ms<=0) return 'HANGUS';
+  const d=Math.floor(ms/86400000), h=Math.floor(ms%86400000/3600000), m=Math.floor(ms%3600000/60000);
+  return `${d}h ${h}j ${m}m`;
+};
+
+/* Pool hadiah baru: UANG hanya Epic ke atas */
+const DEFAULT_POOL = [
+  {id:'p1', nama:'Badge "Sakura Pemula"', tipe:'badge', nominal:0, rarity:'Common', stock:999, probability:0.30},
+  {id:'p2', nama:'Title "Rajin Datang"', tipe:'title', nominal:0, rarity:'Common', stock:999, probability:0.15},
+  {id:'p3', nama:'Badge "Kelas Bersih"', tipe:'badge', nominal:0, rarity:'Uncommon', stock:80, probability:0.15},
+  {id:'p4', nama:'Title "Streak Keeper"', tipe:'title', nominal:0, rarity:'Uncommon', stock:80, probability:0.10},
+  {id:'p5', nama:'Badge "Sakura Elite"', tipe:'badge', nominal:0, rarity:'Rare', stock:40, probability:0.10},
+  // Rare = kesempatan voucher kecil (bukan jaminan uang)
+  {id:'p6', nama:'Kesempatan Voucher Rp1.000', tipe:'voucher_chance', nominal:1000, chance:0.30, rarity:'Rare', stock:40, probability:0.08},
+  {id:'p7', nama:'Voucher E-Cafe Rp1.000', tipe:'voucher', nominal:1000, rarity:'Epic', stock:12, probability:0.05},
+  {id:'p8', nama:'Voucher E-Cafe Rp2.000', tipe:'voucher', nominal:2000, rarity:'Epic', stock:8, probability:0.03},
+  {id:'p9', nama:'Voucher E-Cafe Rp3.000', tipe:'voucher', nominal:3000, rarity:'Epic', stock:6, probability:0.01},
+  {id:'p10', nama:'Voucher E-Cafe Rp5.000', tipe:'voucher', nominal:5000, rarity:'Legendary', stock:3, probability:0.015},
+  {id:'p11', nama:'Voucher E-Cafe Rp15.000', tipe:'voucher', nominal:15000, rarity:'Legendary', stock:1, probability:0.005},
+  {id:'p12', nama:'Voucher E-Cafe Rp25.000', tipe:'voucher', nominal:25000, rarity:'Mythic', stock:1, probability:0.005},
+];
+
+function seed(){
+  const exp = new Date(Date.now()+7*86400000).toISOString();
+  return {
+    currentUser:'S03',
+    students:[
+      {id:'S01', nama:'Ayu Lestari', kelas:'X-1', role:'siswa', streak:3, badges:[]},
+      {id:'S02', nama:'Budi Santoso', kelas:'X-1', role:'siswa', streak:4, badges:[]},
+      {id:'S03', nama:'Citra Dewi', kelas:'X-1', role:'siswa', streak:5, badges:[]},
+      {id:'S04', nama:'Doni Pratama', kelas:'X-1', role:'siswa', streak:0, badges:[]},
+      {id:'S05', nama:'Eka Putri', kelas:'X-1', role:'siswa', streak:2, badges:[]},
+      {id:'SEC1', nama:'Sekretaris X-1 (Ayu)', kelas:'X-1', role:'sekretaris', streak:0, badges:[]},
+      {id:'GURU1', nama:'Bu Ratna (Guru)', kelas:'-', role:'guru', streak:0, badges:[]},
+    ],
+    classes:[{id:'X-1', nama:'X-1', sekretarisId:'SEC1', guruId:'GURU1'}],
+    attendance:[
+      {id:uid('att'), studentId:'S03', tanggal:today(), jamMasuk:new Date(Date.now()-3600000).toISOString(),
+       statusWaktu:'tepat', rfid:true, sekretaris:true, guru:true, validitas:'terverifikasi'}
+    ],
+    gachaTickets:[
+      {id:uid('tkt'), studentId:'S03', earnedAt:now(), usedAt:null, status:'available'},
+      {id:uid('tkt'), studentId:'S03', earnedAt:now(), usedAt:null, status:'available'},
+    ],
+    gachaPool: DEFAULT_POOL.map(p=>({...p})),
+    gachaHistory:[],
+    vouchers:[
+      {id:'V1', kode:'ECAFE-AAAA', studentId:'S01', nominal:2000, sumber:'gacha', status:'aktif',
+       createdAt:now(), expiredAt:exp, transferCount:0},
+      {id:'V2', kode:'ECAFE-BBBB', studentId:'S02', nominal:5000, sumber:'gacha', status:'aktif',
+       createdAt:now(), expiredAt:exp, transferCount:0},
+      {id:'V3', kode:'ECAFE-CCCC', studentId:'S03', nominal:1000, sumber:'topup', status:'aktif',
+       createdAt:now(), expiredAt:exp, transferCount:0},
+    ],
+    voucherLogs:[
+      {id:uid('vl'), voucherId:'V1', action:'reward_gacha', fromId:null, toId:'S01', timestamp:now()},
+    ],
+    voucherUsage:[],
+    sysLogs:[{id:uid('l'), msg:'Sistem di-seed 🌸', timestamp:now()}]
+  };
+}
+let DB = load();
+function load(){
+  try{ const s=localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){}
+  const d=seed(); localStorage.setItem(KEY,JSON.stringify(d)); return d;
+}
+function save(){ localStorage.setItem(KEY,JSON.stringify(DB)); }
+
+/* =========================================================
+   2. HELPERS
+   ========================================================= */
+const me=()=>DB.students.find(s=>s.id===DB.currentUser);
+const log=msg=>{DB.sysLogs.unshift({id:uid('l'),msg,timestamp:now()});save();};
+const getAttToday=sid=>DB.attendance.find(a=>a.studentId===sid&&a.tanggal===today());
+const ticketAvailable=()=>DB.gachaTickets.filter(t=>t.studentId===DB.currentUser&&t.status==='available');
+
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function burstSakura(){
+  for(let i=0;i<14;i++){
+    const s=document.createElement('div');
+    s.className='spark';s.textContent='🌸';
+    s.style.left=(window.innerWidth/2)+'px';
+    s.style.top=(window.innerHeight/2)+'px';
+    s.style.setProperty('--dx',(Math.random()*300-150)+'px');
+    s.style.setProperty('--dy',(Math.random()*-260-40)+'px');
+    s.style.fontSize=(14+Math.random()*14)+'px';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1300);
+  }
+}
+
+/* =========================================================
+   3. ABSENSI
+   ========================================================= */
+function doAbsenMandiri(){
+  const sid=DB.currentUser;
+  if(me()?.role!=='siswa'){ toast('Hanya siswa yang bisa absen mandiri'); return; }
+  if(getAttToday(sid)){ toast('Sudah absen hari ini'); return; }
+  const hour=new Date().getHours();
+  const statusWaktu = hour<7?'tepat':'terlambat';
+  DB.attendance.push({
+    id:uid('att'), studentId:sid, tanggal:today(), jamMasuk:now(),
+    statusWaktu, rfid:false, sekretaris:false, guru:false, validitas:'pending'
+  });
+  save(); log(`Absen mandiri ${sid} (${statusWaktu})`);
+  toast(`Absen tercatat: ${statusWaktu.toUpperCase()}`);
+  renderAll();
+}
+
+function doRfid(idKartu){
+  const sid=(idKartu||'').trim().toUpperCase();
+  if(!DB.students.find(s=>s.id===sid)){ toast('ID kartu tidak dikenal'); return; }
+  const att=getAttToday(sid);
+  if(!att){ toast('Siswa belum absen mandiri'); return; }
+  att.rfid=true; save();
+  log(`RFID tap ${sid}`); toast(`RFID ${sid} OK`); renderAll();
+}
+
+function setVerifikasi(attId, peran, val){
+  const att=DB.attendance.find(a=>a.id===attId); if(!att) return;
+  att[peran]=val;
+  if(att.rfid && att.sekretaris && att.guru) att.validitas='terverifikasi';
+  else if(!val && (peran==='sekretaris'||peran==='guru')) att.validitas='ditolak';
+  else att.validitas='pending';
+  save(); log(`Verifikasi ${peran} ${att.studentId} = ${val}`);
+  if(att.validitas==='terverifikasi' && att.statusWaktu==='tepat'){
+    const st=DB.students.find(s=>s.id===att.studentId);
+    if(st){
+      st.streak=(st.streak||0)+1;
+      if(st.streak%5===0){
+        DB.gachaTickets.push({id:uid('tkt'),studentId:st.id,earnedAt:now(),usedAt:null,status:'available'});
+        log(`Tiket gacha baru untuk ${st.id} (streak ${st.streak})`);
+      }
+    }
+  }
+  renderAll();
+}
+
+/* =========================================================
+   4. GACHA (Epic+ = uang)
+   ========================================================= */
+function giveBadgeOrTitle(sid, item){
+  const st=DB.students.find(s=>s.id===sid);
+  if(!st) return;
+  st.badges=st.badges||[];
+  st.badges.push({nama:item.nama, tipe:item.tipe, rarity:item.rarity, at:now()});
+}
+function giveVoucher(sid, nominal, source='gacha'){
+  const exp=new Date(Date.now()+7*86400000).toISOString();
+  const v={
+    id:uid('V'), kode:'ECAFE-'+Math.random().toString(36).slice(2,6).toUpperCase(),
+    studentId:sid, nominal, sumber:source, status:'aktif',
+    createdAt:now(), expiredAt:exp, transferCount:0
+  };
+  DB.vouchers.unshift(v);
+  DB.voucherLogs.unshift({id:uid('vl'),voucherId:v.id,action:'reward_gacha',fromId:null,toId:sid,timestamp:now()});
+  return v;
+}
+
+function spinGacha(){
+  const tiks=ticketAvailable();
+  if(tiks.length===0){ toast('Tidak ada tiket tersedia'); return; }
+  const t=tiks[0];
+  const box=document.getElementById('gachaBox');
+  const icon=document.getElementById('gachaIcon');
+  const res=document.getElementById('gachaResult');
+  box.classList.add('spinning'); res.innerHTML='';
+  document.getElementById('btnSpin').disabled=true;
+
+  setTimeout(()=>{
+    const pool=DB.gachaPool.filter(p=>p.stock>0);
+    if(pool.length===0){ box.classList.remove('spinning'); toast('Semua hadiah habis!'); document.getElementById('btnSpin').disabled=false; return; }
+    const sum=pool.reduce((a,b)=>a+b.probability,0);
+    let r=Math.random()*sum, chosen=pool[0];
+    for(const p of pool){ r-=p.probability; if(r<=0){ chosen=p; break; } }
+    chosen.stock--;
+    t.status='used'; t.usedAt=now();
+
+    let finalText='', extra='', voucherNominal=0;
+
+    // KASUS: voucher_chance (Rare) — lempar koin
+    if(chosen.tipe==='voucher_chance'){
+      const won = Math.random() < (chosen.chance||0.3);
+      if(won){
+        voucherNominal = chosen.nominal;
+        const v = giveVoucher(DB.currentUser, voucherNominal);
+        finalText = `Kesempatan berhasil! ${rp(voucherNominal)}`;
+        extra = `<div class="muted">Voucher ${v.kode} ditambahkan</div>`;
+      } else {
+        giveBadgeOrTitle(DB.currentUser, {nama:'Badge "Hampir Beruntung"', tipe:'badge', rarity:'Rare'});
+        finalText = 'Badge "Hampir Beruntung"';
+        extra = `<div class="muted">Belum beruntung — dapat badge consolation 🌸</div>`;
+      }
+    }
+    // KASUS: voucher langsung (Epic+)
+    else if(chosen.tipe==='voucher'){
+      voucherNominal = chosen.nominal;
+      const v = giveVoucher(DB.currentUser, voucherNominal);
+      finalText = chosen.nama;
+      extra = `<div style="color:#ec7ca5;font-weight:800;font-size:16px">${rp(voucherNominal)}</div>
+               <div class="muted">Kode: ${v.kode}</div>`;
+    }
+    // KASUS: badge / title
+    else {
+      giveBadgeOrTitle(DB.currentUser, chosen);
+      finalText = chosen.nama;
+      extra = `<div class="muted">Badge tersimpan di profil 🌸</div>`;
+    }
+
+    DB.gachaHistory.unshift({
+      id:uid('gh'), studentId:DB.currentUser, prizeId:chosen.id,
+      prizeName:finalText, rarity:chosen.rarity, nominal:voucherNominal, timestamp:now()
+    });
+
+    save();
+    box.classList.remove('spinning');
+    icon.textContent = voucherNominal>0 ? '🎫' : (chosen.tipe==='title'?'📜':'🏅');
+    res.innerHTML=`<div class="reward-reveal">
+      <div class="rarity-${chosen.rarity}" style="font-size:14px;letter-spacing:.5px;margin-bottom:4px">${chosen.rarity.toUpperCase()}</div>
+      <div style="font-weight:800;font-size:15px;margin-bottom:6px">${finalText}</div>
+      ${extra}
+    </div>`;
+    burstSakura();
+    toast(voucherNominal>0 ? 'Voucher diperoleh! 🌸' : 'Badge diperoleh! 🌸');
+    renderAll();
+  }, 2200);
+}
+
+/* =========================================================
+   5. VOUCHER
+   ========================================================= */
+function giftVoucher(vid){
+  const v=DB.vouchers.find(x=>x.id===vid);
+  if(!v||v.status!=='aktif'){ toast('Voucher tidak valid'); return; }
+  if(v.transferCount>=1){ toast('Maksimal 1x transfer'); return; }
+  if(new Date(v.expiredAt)<=new Date()){ toast('Voucher sudah hangus'); return; }
+  const others=DB.students.filter(s=>s.role==='siswa'&&s.id!==v.studentId);
+  const target=prompt('Kirim ke ID siswa: '+others.map(o=>o.id).join(', '));
+  if(!target) return;
+  const t=DB.students.find(s=>s.id===target.trim().toUpperCase()&&s.role==='siswa');
+  if(!t){ toast('ID tujuan tidak valid'); return; }
+  const remain=new Date(v.expiredAt)-new Date();
+  const newRemain=Math.max(remain*0.7, 3600000); // decay 30%, minimal 1 jam
+  v.expiredAt=new Date(Date.now()+newRemain).toISOString();
+  const fromId=me().id;
+  v.studentId=t.id; v.transferCount++;
+  DB.voucherLogs.unshift({id:uid('vl'),voucherId:v.id,action:'transfer',fromId,toId:t.id,timestamp:now()});
+  save(); log(`Transfer ${v.id} ke ${t.id} (decay 30%)`);
+  toast(`Voucher dikirim ke ${t.nama}. Waktu dipotong 30%.`);
+  renderAll();
+}
+
+function redeemVoucher(code){
+  const v=DB.vouchers.find(x=>x.kode.toUpperCase()===code.trim().toUpperCase());
+  if(!v){ toast('Kode tidak ditemukan'); return; }
+  if(v.status!=='aktif'){ toast('Voucher tidak aktif'); return; }
+  if(new Date(v.expiredAt)<=new Date()){ v.status='hangus'; save(); toast('Voucher hangus'); renderAll(); return; }
+  v.status='terpakai';
+  DB.voucherUsage.unshift({id:uid('vu'),voucherId:v.id,usedBy:DB.currentUser,cashierId:'KASIR',timestamp:now()});
+  save(); log(`Kasir menukar voucher ${v.kode} (${rp(v.nominal)})`);
+  toast(`Voucher ${v.kode} berhasil ditukar`);
+  renderAll();
+}
+
+/* =========================================================
+   6. RENDER
+   ========================================================= */
+function renderAll(){ renderWho(); renderDashboard(); renderAbsensi(); renderGacha(); renderVoucher(); renderLog(); }
+
+function renderWho(){
+  const u=me();
+  document.getElementById('whoami').innerHTML = u
+    ? `<b>${u.nama}</b><br>${u.role} • ${u.kelas}`
+    : '-';
+  const sel=document.getElementById('userSwitch');
+  sel.innerHTML = DB.students.map(s=>`<option value="${s.id}" ${s.id===DB.currentUser?'selected':''}>${s.nama} (${s.role})</option>`).join('');
+}
+
+function renderDashboard(){
+  const u=me(); if(!u) return;
+  document.getElementById('greet').textContent = `Halo, ${u.nama.split(' ')[0]} 🌸`;
+  document.getElementById('greetSub').textContent = u.role==='siswa'
+    ? 'Semoga harimu menyenangkan. Jangan lupa absen!'
+    : `${u.role[0].toUpperCase()+u.role.slice(1)} • siap memverifikasi`;
+
+  const att=getAttToday(u.id);
+  let html='';
+  if(!att){
+    html=`<p class="muted">Belum absen hari ini. Yuk mulai 🌸</p>`;
+  } else {
+    const steps=[att.rfid,att.sekretaris,att.guru].map(v=>`<div class="fs ${v?'on':''}"></div>`).join('');
+    const vcls = att.validitas==='terverifikasi'?'b-ok':att.validitas==='ditolak'?'b-danger':'b-warn';
+    html=`<div class="row"><span>Waktu masuk</span><b>${new Date(att.jamMasuk).toLocaleTimeString('id-ID')}</b></div>
+      <div class="row"><span>Status waktu</span><span class="badge ${att.statusWaktu==='tepat'?'b-ok':'b-warn'}">${att.statusWaktu.toUpperCase()}</span></div>
+      <div class="row"><span>Validitas</span><span class="badge ${vcls}">${att.validitas.toUpperCase()}</span></div>
+      <div class="filter-steps">${steps}</div>
+      <p class="muted" style="margin-top:6px">RFID • Sekretaris • Guru</p>`;
+  }
+  document.getElementById('attStatus').innerHTML=html;
+
+  const streak=u.streak||0;
+  document.getElementById('streakNum').textContent=streak;
+  document.getElementById('streakInfo').textContent=`${streak%5}/5`;
+  document.getElementById('streakBar').style.width=((streak%5)/5*100)+'%';
+
+  const tiks=ticketAvailable().length;
+  document.getElementById('ticketCount').textContent=tiks;
+  document.getElementById('btnOpenGacha').disabled=tiks===0;
+
+  const myV=DB.vouchers.filter(v=>v.studentId===u.id&&v.status==='aktif'&&new Date(v.expiredAt)>new Date());
+  const rw=myV.filter(v=>v.sumber==='gacha').reduce((a,b)=>a+b.nominal,0);
+  const tp=myV.filter(v=>v.sumber==='topup').reduce((a,b)=>a+b.nominal,0);
+  document.getElementById('sumReward').textContent=rp(rw);
+  document.getElementById('sumTopup').textContent=rp(tp);
+}
+
+function renderAbsensi(){
+  const u=me(); if(!u) return;
+  const list=DB.attendance.filter(a=>a.tanggal===today());
+  document.getElementById('verifyList').innerHTML=list.length? list.map(a=>{
+    const s=DB.students.find(x=>x.id===a.studentId);
+    return `<div class="row">
+      <div><b>${s?.nama||a.studentId}</b><br><span class="muted">${a.statusWaktu} • ${a.validitas}</span></div>
+      <div class="flex">
+        <button class="btn btn-sm ${a.sekretaris?'btn-ok':'btn-soft'}" onclick="setVerifikasi('${a.id}','sekretaris',${!a.sekretaris})">${a.sekretaris?'✓':'Sek'}</button>
+        <button class="btn btn-sm ${a.guru?'btn-ok':'btn-soft'}" onclick="setVerifikasi('${a.id}','guru',${!a.guru})">${a.guru?'✓':'Guru'}</button>
+      </div></div>`;
+  }).join('') : '<p class="muted">Belum ada absensi hari ini.</p>';
+
+  const hist=DB.attendance.filter(a=>a.studentId===u.id).slice(-10).reverse();
+  document.getElementById('histAbsensi').innerHTML=hist.length? hist.map(a=>{
+    const vcls=a.validitas==='terverifikasi'?'b-ok':a.validitas==='ditolak'?'b-danger':'b-warn';
+    return `<div class="row"><div>${a.tanggal}<br><span class="muted">${a.statusWaktu}</span></div>
+      <span class="badge ${vcls}">${a.validitas}</span></div>`;
+  }).join('') : '<p class="muted">Belum ada riwayat.</p>';
+}
+
+function renderGacha(){
+  document.getElementById('btnSpin').disabled=ticketAvailable().length===0;
+  document.getElementById('poolList').innerHTML=DB.gachaPool.map(p=>{
+    const uang = p.tipe==='voucher' || p.tipe==='voucher_chance';
+    return `<div class="row">
+      <div><span class="rarity-${p.rarity}">${p.nama}</span><br>
+        <span class="muted">${p.rarity} • ${(p.probability*100).toFixed(1)}%${uang&&p.tipe==='voucher_chance'?` • chance ${(p.chance*100)}%`:''}</span></div>
+      <span class="badge ${p.stock>0?'b-blue':'b-danger'}">stok ${p.stock}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('histGacha').innerHTML=DB.gachaHistory.filter(h=>h.studentId===DB.currentUser).slice(0,20).map(h=>`
+    <div class="row"><div><span class="rarity-${h.rarity}">${h.prizeName}</span>
+      ${h.nominal?`<br><span class="muted">${rp(h.nominal)}</span>`:''}
+      <br><span class="muted">${fmtTime(h.timestamp)}</span></div></div>
+  `).join('') || '<p class="muted">Belum ada riwayat gacha.</p>';
+}
+
+function renderVoucher(){
+  const u=me(); if(!u) return;
+  const my=DB.vouchers.filter(v=>v.studentId===u.id);
+  document.getElementById('myVouchers').innerHTML=my.length? my.map(v=>{
+    const exp=new Date(v.expiredAt)<=new Date();
+    const cls=(v.status!=='aktif'||exp)?'expired':'';
+    return `<div class="voucher ${cls}">
+      <div class="meta">
+        <div class="flex" style="justify-content:space-between;align-items:flex-start">
+          <div class="nominal">${rp(v.nominal)}</div>
+          <span class="badge ${v.status==='aktif'&&!exp?'b-ok':'b-danger'}">${exp?'HANGUS':v.status.toUpperCase()}</span>
+        </div>
+        <div class="kode">${v.kode}</div>
+        <div class="muted" style="margin-top:6px">Sumber: ${v.sumber} • transfer: ${v.transferCount}/1</div>
+        <div class="muted">⏳ ${fmtCountdown(v.expiredAt)} • exp ${fmtTime(v.expiredAt)}</div>
+        ${v.status==='aktif'&&!exp?`
+          <div class="flex" style="margin-top:10px">
+            <button class="btn btn-sm btn-ghost" onclick="giftVoucher('${v.id}')" ${v.transferCount>=1?'disabled':''}>🎁 Gift ke Teman</button>
+          </div>`:''}
+      </div>
+    </div>`;
+  }).join('') : '<p class="muted">Belum ada voucher. Teruslah hadir tepat waktu 🌸</p>';
+
+  document.getElementById('logTransfer').innerHTML=DB.voucherLogs.slice(0,15).map(l=>`
+    <div class="row"><div>${l.action}<br><span class="muted">${l.fromId||'-'} → ${l.toId||'-'}</span></div>
+    <span class="muted">${fmtTime(l.timestamp)}</span></div>`).join('') || '<p class="muted">Belum ada log.</p>';
+
+  document.getElementById('logUsage').innerHTML=DB.voucherUsage.slice(0,15).map(l=>{
+    const v=DB.vouchers.find(x=>x.id===l.voucherId);
+    return `<div class="row"><div>${v?.kode||'?'} • ${rp(v?.nominal||0)}<br><span class="muted">oleh ${l.usedBy}</span></div>
+      <span class="muted">${fmtTime(l.timestamp)}</span></div>`;
+  }).join('') || '<p class="muted">Belum ada penukaran.</p>';
+}
+
+function renderLog(){
+  document.getElementById('sysLog').innerHTML=DB.sysLogs.slice(0,50).map(l=>`
+    <div class="row"><span style="flex:1">${l.msg}</span><span class="muted">${fmtTime(l.timestamp)}</span></div>`).join('');
+}
+
+/* =========================================================
+   7. EVENTS
+   ========================================================= */
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+  };
+});
+document.getElementById('btnAbsenMandiri').onclick=doAbsenMandiri;
+document.getElementById('btnRfid').onclick=()=>doRfid(document.getElementById('rfidInput').value);
+document.getElementById('btnOpenGacha').onclick=()=>document.querySelector('nav button[data-tab="gacha"]').click();
+document.getElementById('btnSpin').onclick=spinGacha;
+document.getElementById('btnRedeem').onclick=()=>redeemVoucher(document.getElementById('redeemCode').value);
+document.getElementById('userSwitch').onchange=e=>{DB.currentUser=e.target.value;save();renderAll();};
+document.getElementById('btnReset').onclick=()=>{
+  if(confirm('Reset semua data demo?')){ localStorage.removeItem(KEY); DB=load(); renderAll(); toast('Data direset 🌸'); }
+};
+
+setInterval(renderVoucher, 60000);
+renderAll();
+</script>
+</body>
+</html>
